@@ -81,3 +81,30 @@ public extension View {
         )
     }
 }
+
+// MARK: - Shape
+
+public struct EDTSInsetShadowShape: Shape {
+    var expansion: CGFloat
+    var shapePath: @Sendable (CGRect) -> Path
+
+    init(cornerRadius: CGFloat, expansion: CGFloat) {
+        self.expansion = expansion
+        self.shapePath = { rect in
+            let r = min(cornerRadius, min(rect.width, rect.height) / 2)
+            return Path(roundedRect: rect, cornerSize: CGSize(width: r, height: r))
+        }
+    }
+
+    init(shapePath: @escaping @Sendable (CGRect) -> Path, expansion: CGFloat) {
+        self.expansion = expansion
+        self.shapePath = shapePath
+    }
+
+    public func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.addRect(rect.insetBy(dx: -expansion, dy: -expansion))
+        path.addPath(shapePath(rect))
+        return path
+    }
+}

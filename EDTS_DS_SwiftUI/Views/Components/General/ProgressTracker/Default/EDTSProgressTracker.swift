@@ -31,50 +31,50 @@ public struct EDTSProgressTracker: View {
     public var trackTintColorEnd: Color?
     public var trackColorOrientation: EDTSGradientOrientation?
     
-    public var value: CGFloat
-    public var maxValue: CGFloat
-    public var limitValue: CGFloat?
+    public var value: Double
+    public var maxValue: Double
+    public var limitValue: Double?
 
     public var indicatorTintColor: Color?
     public var indicatorTintColorStart: Color?
     public var indicatorTintColorEnd: Color?
     public var indicatorColorOrientation: EDTSGradientOrientation?
-    public var indicatorSize: CGFloat
-    public var indicatorCornerRadius: CGFloat
+    public var indicatorSize: Double
+    public var indicatorCornerRadius: Double
 
     public var badgeLabel: String?
     public var badgeLabelAttributed: AttributedString?
     public var badgeLabelColor: Color?
     public var badgeFontStyle: Font?
     public var badgeFontName: String
-    public var badgeFontSize: CGFloat
+    public var badgeFontSize: Double
     public var badgeFontWeight: Font.Weight
     public var badgeTintColor: Color?
     public var badgeTintColorStart: Color?
     public var badgeTintColorEnd: Color?
     public var badgeColorOrientation: EDTSGradientOrientation?
-    public var badgeSize: CGFloat
-    public var badgeCornerRadius: CGFloat
-    public var badgePaddingTop: CGFloat
-    public var badgePaddingBottom: CGFloat
-    public var badgePaddingLeading: CGFloat
-    public var badgePaddingTrailing: CGFloat
+    public var badgeSize: Double
+    public var badgeCornerRadius: Double
+    public var badgePaddingTop: Double
+    public var badgePaddingBottom: Double
+    public var badgePaddingLeading: Double
+    public var badgePaddingTrailing: Double
 
-    public var trackHeight: CGFloat
-    public var trackCornerRadius: CGFloat
+    public var trackHeight: Double
+    public var trackCornerRadius: Double
     
-    public var trackPaddingTop: CGFloat
-    public var trackPaddingBottom: CGFloat
-    public var trackPaddingLeading: CGFloat
-    public var trackPaddingTrailing: CGFloat
+    public var trackPaddingTop: Double
+    public var trackPaddingBottom: Double
+    public var trackPaddingLeading: Double
+    public var trackPaddingTrailing: Double
     
-    public var trackInnerShadowOpacity: Float?
-    public var trackInnerShadowRadius: CGFloat?
+    public var trackInnerShadowOpacity: Double?
+    public var trackInnerShadowRadius: Double?
     public var trackInnerShadowOffset: CGSize?
     public var trackInnerShadowColor: Color?
 
-    public var trackShadowOpacity: Float
-    public var trackShadowRadius: CGFloat
+    public var trackShadowOpacity: Double
+    public var trackShadowRadius: Double
     public var trackShadowOffset: CGSize
     public var trackShadowColor: Color?
 
@@ -108,48 +108,48 @@ public struct EDTSProgressTracker: View {
         trackFullTintColorStart: Color? = nil,
         trackFullTintColorEnd: Color? = nil,
         trackFullColorOrientation: EDTSGradientOrientation? = nil,
-        value: CGFloat = 0,
-        maxValue: CGFloat = 100,
-        limitValue: CGFloat? = nil,
+        value: Double = 0,
+        maxValue: Double = 100,
+        limitValue: Double? = nil,
         indicatorTintColor: Color? = nil,
         indicatorTintColorStart: Color? = nil,
         indicatorTintColorEnd: Color? = nil,
         indicatorColorOrientation: EDTSGradientOrientation? = nil,
-        indicatorSize: CGFloat = 8,
-        indicatorCornerRadius: CGFloat = -1,
+        indicatorSize: Double = 8,
+        indicatorCornerRadius: Double = -1,
         badgeLabel: String? = nil,
         badgeLabelAttributed: AttributedString? = nil,
         badgeLabelColor: Color? = nil,
         badgeFontStyle: Font? = nil,
         badgeFontName: String = "",
-        badgeFontSize: CGFloat = 8,
+        badgeFontSize: Double = 8,
         badgeFontWeight: Font.Weight = .bold,
         badgeTintColor: Color? = nil,
         badgeTintColorStart: Color? = nil,
         badgeTintColorEnd: Color? = nil,
         badgeColorOrientation: EDTSGradientOrientation? = nil,
-        badgeSize: CGFloat = 16,
-        badgeCornerRadius: CGFloat = -1,
-        badgePaddingTop: CGFloat = 2,
-        badgePaddingBottom: CGFloat = 2,
-        badgePaddingLeading: CGFloat = 4,
-        badgePaddingTrailing: CGFloat = 4,
+        badgeSize: Double = 16,
+        badgeCornerRadius: Double = -1,
+        badgePaddingTop: Double = 2,
+        badgePaddingBottom: Double = 2,
+        badgePaddingLeading: Double = 4,
+        badgePaddingTrailing: Double = 4,
         trackTintColor: Color? = nil,
         trackTintColorStart: Color? = nil,
         trackTintColorEnd: Color? = nil,
         trackColorOrientation: EDTSGradientOrientation? = nil,
-        trackHeight: CGFloat = -1,
-        trackCornerRadius: CGFloat = -1,
-        trackPaddingTop: CGFloat = -1,
-        trackPaddingBottom: CGFloat = -1,
-        trackPaddingLeading: CGFloat = -1,
-        trackPaddingTrailing: CGFloat = -1,
-        trackInnerShadowOpacity: Float? = nil,
-        trackInnerShadowRadius: CGFloat? = nil,
+        trackHeight: Double = -1,
+        trackCornerRadius: Double = -1,
+        trackPaddingTop: Double = -1,
+        trackPaddingBottom: Double = -1,
+        trackPaddingLeading: Double = -1,
+        trackPaddingTrailing: Double = -1,
+        trackInnerShadowOpacity: Double? = nil,
+        trackInnerShadowRadius: Double? = nil,
         trackInnerShadowOffset: CGSize? = nil,
         trackInnerShadowColor: Color? = nil,
-        trackShadowOpacity: Float = 0,
-        trackShadowRadius: CGFloat = 3,
+        trackShadowOpacity: Double = 0,
+        trackShadowRadius: Double = 3,
         trackShadowOffset: CGSize = CGSize(width: 0, height: -3),
         trackShadowColor: Color? = nil,
         isHasIndicator: Bool? = nil,
@@ -216,29 +216,7 @@ public struct EDTSProgressTracker: View {
         self.isIntermittentState = isIntermittentState
         self.intermittentAnimationType = intermittentAnimationType
     }
-
-    // MARK: Body
     
-    public var body: some View {
-        GeometryReader { geo in
-            progressTracker(width: geo.size.width)
-                .frame(width: geo.size.width, height: geo.size.height)
-                .onAppear { model.setTrackWidth(geo.size.width) }
-                .onChange(of: geo.size.width) { model.setTrackWidth($0) }
-        }
-        .frame(height: contentHeight)
-        .onAppear {
-            model.configure(config)
-            if value != 0 { model.setValue(value) }
-            model.setIntermittent(isIntermittentState)
-        }
-        .onChange(of: config) { model.configure($0) }
-        .onChange(of: value) { model.setValue($0) }
-        .onChange(of: isIntermittentState) { model.setIntermittent($0) }
-        .accessibilityElement(children: .ignore)
-        .accessibilityValue(Text("\(Int(((maxValue > 0 ? value / maxValue : 0) * 100).rounded())) percent"))
-    }
-
     // MARK: Resolved values
     
     private var resolvedTrackFill: EDTSTrackFill {
@@ -341,7 +319,63 @@ public struct EDTSProgressTracker: View {
     private var showsIntermittentBar: Bool {
         isIntermittentState && intermittentAnimationType != .doubleArc
     }
+    
+    // MARK: Intermittent
+    
+    private func intermittentFill(maxBarWidth: CGFloat, pad: EdgeInsets, fullHeight: CGFloat, radius: CGFloat) -> some View {
+        TimelineView(.animation) { context in
+            let range = intermittentRange(elapsed: context.date.timeIntervalSince(intermittentStart))
+            setupBgColor(resolvedFill, radius: radius)
+                .frame(width: max((range.end - range.start) * maxBarWidth, 0), height: fullHeight)
+                .padding(.top, pad.top)
+                .offset(x: pad.leading + range.start * maxBarWidth)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+        .id(intermittentAnimationType)
+        .onAppear { intermittentStart = Date() }
+    }
 
+    private func intermittentRange(elapsed t: Double) -> (start: CGFloat, end: CGFloat) {
+        switch intermittentAnimationType {
+        case .stretch:
+            let phase = intermittentAnimationDuration
+            let p = t.truncatingRemainder(dividingBy: phase * 2)
+            if p < phase {
+                return (0, CGFloat(edtsEaseInOut(p / phase)))
+            } else {
+                return (CGFloat(edtsEaseInOut((p - phase) / phase)), 1)
+            }
+        case .fixed:
+            let total = intermittentAnimationDuration * 3
+            let barFraction = 1.0 / 3.0
+            let s = (t.truncatingRemainder(dividingBy: total) / total) * (1 + barFraction)
+            return (CGFloat(max(s - barFraction, 0)), CGFloat(min(s, 1)))
+        case .doubleArc:
+            return (0, 0)
+        }
+    }
+
+    // MARK: Body
+    
+    public var body: some View {
+        GeometryReader { geo in
+            progressTracker(width: geo.size.width)
+                .frame(width: geo.size.width, height: geo.size.height)
+                .onAppear { model.setTrackWidth(geo.size.width) }
+                .onChange(of: geo.size.width) { model.setTrackWidth($0) }
+        }
+        .frame(height: contentHeight)
+        .onAppear {
+            model.configure(config)
+            if value != 0 { model.setValue(value) }
+            model.setIntermittent(isIntermittentState)
+        }
+        .onChange(of: config) { model.configure($0) }
+        .onChange(of: value) { model.setValue($0) }
+        .onChange(of: isIntermittentState) { model.setIntermittent($0) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityValue(Text("\(Int(((maxValue > 0 ? value / maxValue : 0) * 100).rounded())) percent"))
+    }
     
     // MARK: Setup and Styling
     
@@ -421,41 +455,6 @@ public struct EDTSProgressTracker: View {
                 .animation(model.fillOpacityAnimation, value: model.fillOpacity)
                 .offset(x: x, y: y)
                 .animation(model.fillAnimation, value: model.fillWidth)
-        }
-    }
-
-    // MARK: Intermittent
-    
-    private func intermittentFill(maxBarWidth: CGFloat, pad: EdgeInsets, fullHeight: CGFloat, radius: CGFloat) -> some View {
-        TimelineView(.animation) { context in
-            let range = intermittentRange(elapsed: context.date.timeIntervalSince(intermittentStart))
-            setupBgColor(resolvedFill, radius: radius)
-                .frame(width: max((range.end - range.start) * maxBarWidth, 0), height: fullHeight)
-                .padding(.top, pad.top)
-                .offset(x: pad.leading + range.start * maxBarWidth)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        }
-        .id(intermittentAnimationType)
-        .onAppear { intermittentStart = Date() }
-    }
-
-    private func intermittentRange(elapsed t: Double) -> (start: CGFloat, end: CGFloat) {
-        switch intermittentAnimationType {
-        case .stretch:
-            let phase = intermittentAnimationDuration
-            let p = t.truncatingRemainder(dividingBy: phase * 2)
-            if p < phase {
-                return (0, CGFloat(edtsEaseInOut(p / phase)))
-            } else {
-                return (CGFloat(edtsEaseInOut((p - phase) / phase)), 1)
-            }
-        case .fixed:
-            let total = intermittentAnimationDuration * 3
-            let barFraction = 1.0 / 3.0
-            let s = (t.truncatingRemainder(dividingBy: total) / total) * (1 + barFraction)
-            return (CGFloat(max(s - barFraction, 0)), CGFloat(min(s, 1)))
-        case .doubleArc:
-            return (0, 0)
         }
     }
 
@@ -1055,33 +1054,6 @@ final class EDTSProgressTrackerModel: ObservableObject {
 
         let width = minWidth + (fillMaxWidth - minWidth) * ratio
         setFillWidth(min(max(width, minWidth), fillMaxWidth), animated: false)
-    }
-}
-
-// MARK: - Shapes & helpers
-
-struct EDTSInsetShadowShape: Shape {
-    var expansion: CGFloat
-    var shapePath: @Sendable (CGRect) -> Path
-
-    init(cornerRadius: CGFloat, expansion: CGFloat) {
-        self.expansion = expansion
-        self.shapePath = { rect in
-            let r = min(cornerRadius, min(rect.width, rect.height) / 2)
-            return Path(roundedRect: rect, cornerSize: CGSize(width: r, height: r))
-        }
-    }
-
-    init(shapePath: @escaping @Sendable (CGRect) -> Path, expansion: CGFloat) {
-        self.expansion = expansion
-        self.shapePath = shapePath
-    }
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.addRect(rect.insetBy(dx: -expansion, dy: -expansion))
-        path.addPath(shapePath(rect))
-        return path
     }
 }
 
