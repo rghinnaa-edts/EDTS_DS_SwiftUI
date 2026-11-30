@@ -418,7 +418,7 @@ public struct EDTSCircularLoading: View {
 
 // MARK: - Shapes
 
-public struct EDTSRingArc: Shape {
+private struct EDTSRingArc: Shape {
     public var radius: CGFloat
     public var lineWidth: CGFloat
     public var lineCap: CGLineCap
@@ -472,7 +472,7 @@ public struct EDTSRingArc: Shape {
 
 // MARK: - Helpers
 
-public struct EDTSRingBand: Shape {
+private struct EDTSRingBand: Shape {
     var innerRadius: CGFloat
 
     public func path(in rect: CGRect) -> Path {
