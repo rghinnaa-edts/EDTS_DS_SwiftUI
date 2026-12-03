@@ -438,7 +438,7 @@ private struct CircularRippleButtonBody: View {
 
     var body: some View {
         configuration.label
-            .overlay(
+            .background(
                 GeometryReader { geo in
                     ZStack {
                         ForEach(ripples) { ripple in
