@@ -37,6 +37,11 @@ public struct EDTSRadioGroup: View {
 
     public var horizontalSpacing: CGFloat
     public var verticalSpacing: CGFloat
+    
+    public var paddingTop: CGFloat?
+    public var paddingBottom: CGFloat?
+    public var paddingLeading: CGFloat?
+    public var paddingTrailing: CGFloat?
 
     // MARK: - Private Variable
 
@@ -44,6 +49,26 @@ public struct EDTSRadioGroup: View {
     private let visibleOpacity: Double = 1
     private let hiddenOpacity: Double = 0
 
+    private let defaultRadioBoxSize: CGFloat = 20
+    private let rippleBleedMultiplier: CGFloat = 1.8
+
+    private var rippleBleed: CGFloat {
+        var probe = EDTSRadioButton()
+        radioButtonConfigurator?(&probe)
+        let boxSize = probe.boxSize.map { CGFloat($0) } ?? defaultRadioBoxSize
+        return max(.zero, boxSize * (rippleBleedMultiplier - 1) / 2)
+    }
+
+    private var contentInsets: EdgeInsets {
+        let bleed = rippleBleed
+        return EdgeInsets(
+            top: paddingTop ?? bleed,
+            leading: paddingLeading ?? bleed,
+            bottom: paddingBottom ?? bleed,
+            trailing: paddingTrailing ?? bleed
+        )
+    }
+    
     private var itemCount: Int {
         dataAttributed.isEmpty ? data.count : dataAttributed.count
     }
@@ -63,7 +88,11 @@ public struct EDTSRadioGroup: View {
         selectedIndex: Binding<Int?>,
         displayMode: EDTSSelectionDisplayMode,
         horizontalSpacing: CGFloat,
-        verticalSpacing: CGFloat
+        verticalSpacing: CGFloat,
+        paddingTop: CGFloat?,
+        paddingBottom: CGFloat?,
+        paddingLeading: CGFloat?,
+        paddingTrailing: CGFloat?
     ) {
         self.data = data
         self.dataAttributed = dataAttributed
@@ -71,6 +100,10 @@ public struct EDTSRadioGroup: View {
         self.displayMode = displayMode
         self.horizontalSpacing = horizontalSpacing
         self.verticalSpacing = verticalSpacing
+        self.paddingTop = paddingTop
+        self.paddingBottom = paddingBottom
+        self.paddingLeading = paddingLeading
+        self.paddingTrailing = paddingTrailing
     }
 
     public init(
@@ -78,11 +111,17 @@ public struct EDTSRadioGroup: View {
         selectedIndex: Binding<Int?>,
         displayMode: EDTSSelectionDisplayMode = .vertical,
         horizontalSpacing: CGFloat = 8,
-        verticalSpacing: CGFloat = 8
+        verticalSpacing: CGFloat = 8,
+        paddingTop: CGFloat? = nil,
+        paddingBottom: CGFloat? = nil,
+        paddingLeading: CGFloat? = nil,
+        paddingTrailing: CGFloat? = nil
     ) {
         self.init(
             data: data, dataAttributed: [], selectedIndex: selectedIndex, displayMode: displayMode,
-            horizontalSpacing: horizontalSpacing, verticalSpacing: verticalSpacing
+            horizontalSpacing: horizontalSpacing, verticalSpacing: verticalSpacing,
+            paddingTop: paddingTop, paddingBottom: paddingBottom,
+            paddingLeading: paddingLeading, paddingTrailing: paddingTrailing
         )
     }
 
@@ -91,11 +130,17 @@ public struct EDTSRadioGroup: View {
         selectedIndex: Binding<Int?>,
         displayMode: EDTSSelectionDisplayMode = .vertical,
         horizontalSpacing: CGFloat = 8,
-        verticalSpacing: CGFloat = 8
+        verticalSpacing: CGFloat = 8,
+        paddingTop: CGFloat? = nil,
+        paddingBottom: CGFloat? = nil,
+        paddingLeading: CGFloat? = nil,
+        paddingTrailing: CGFloat? = nil
     ) {
         self.init(
             data: [], dataAttributed: dataAttributed, selectedIndex: selectedIndex, displayMode: displayMode,
-            horizontalSpacing: horizontalSpacing, verticalSpacing: verticalSpacing
+            horizontalSpacing: horizontalSpacing, verticalSpacing: verticalSpacing,
+            paddingTop: paddingTop, paddingBottom: paddingBottom,
+            paddingLeading: paddingLeading, paddingTrailing: paddingTrailing
         )
     }
 
@@ -154,7 +199,7 @@ public struct EDTSRadioGroup: View {
     }
 
     // MARK: - Body
-
+    
     public var body: some View {
         switch displayMode {
         case .vertical:
@@ -163,7 +208,7 @@ public struct EDTSRadioGroup: View {
                     radioButtons
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .disableScrollClip()
+                .padding(contentInsets)
             }
 
         case .horizontal:
@@ -171,13 +216,13 @@ public struct EDTSRadioGroup: View {
                 HStack(alignment: .top, spacing: horizontalSpacing) {
                     radioButtons
                 }
-                .disableScrollClip()
+                .padding(contentInsets)
             }
 
         case .spanGrid(let columns):
             ScrollView(.vertical, showsIndicators: false) {
                 gridView(columns: columns)
-                    .disableScrollClip()
+                    .padding(contentInsets)
             }
         }
     }
@@ -248,33 +293,4 @@ public struct EDTSRadioGroup: View {
         }
     }
     return PreviewWrapper()
-}
-
-// MARK: - Scroll Clip Helper
-
-private struct ScrollClipDisabler: UIViewRepresentable {
-    func makeUIView(context: Context) -> UIView {
-        let view = UIView()
-        view.isUserInteractionEnabled = false
-        return view
-    }
-
-    func updateUIView(_ uiView: UIView, context: Context) {
-        DispatchQueue.main.async {
-            var current: UIView? = uiView
-            while let view = current {
-                if let scrollView = view as? UIScrollView {
-                    scrollView.clipsToBounds = false
-                    return
-                }
-                current = view.superview
-            }
-        }
-    }
-}
-
-private extension View {
-    func disableScrollClip() -> some View {
-        background(ScrollClipDisabler())
-    }
 }
