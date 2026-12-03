@@ -9,39 +9,7 @@ import SwiftUI
 
 // MARK: - Enum
 
-public enum EDTSGradientOrientation {
-    case horizontal
-    case vertical
-    case diagonalUp
-    case diagonalDown
-    
-    var unitPoints: (start: UnitPoint, end: UnitPoint) {
-        switch self {
-        case .horizontal: return (UnitPoint(x: 0, y: 0.5), UnitPoint(x: 1, y: 0.5))
-        case .vertical:   return (UnitPoint(x: 0.5, y: 0), UnitPoint(x: 0.5, y: 1))
-        case .diagonalUp: return Self.diagonal(angleDegrees: 10)
-        case .diagonalDown:
-            let p = Self.diagonal(angleDegrees: 170)
-            return (p.end, p.start)
-        }
-    }
-
-    private static func diagonal(angleDegrees: CGFloat) -> (start: UnitPoint, end: UnitPoint) {
-        let r = angleDegrees * .pi / 180
-        let dx = cos(r), dy = -sin(r)
-        let scale = min(0.5 / max(abs(dx), 0.0001), 0.5 / max(abs(dy), 0.0001))
-        return (UnitPoint(x: 0.5 - dx * scale, y: 0.5 - dy * scale),
-                UnitPoint(x: 0.5 + dx * scale, y: 0.5 + dy * scale))
-    }
-}
-
-public enum EDTSIntermittentAnimationType {
-    case stretch
-    case fixed
-    case doubleArc
-}
-
-public enum EDTSRingFill {
+public enum EDTSCircularRingType {
     case solid(Color)
     case gradient(start: Color, end: Color, orientation: EDTSGradientOrientation = .horizontal)
     
@@ -59,28 +27,28 @@ public enum EDTSRingFill {
 public struct EDTSCircularLoading: View {
     // MARK: Properties
 
-    public var value: CGFloat
-    public var maxValue: CGFloat
+    public var value: Double
+    public var maxValue: Double
     public var lineCapStyle: CGLineCap
-    public var doubleArcGap: CGFloat
+    public var doubleArcGap: Double
     public var trackFillTintColor: Color?
     public var trackFillTintColorStart: Color?
     public var trackFillTintColorEnd: Color?
     public var trackFillColorOrientation: EDTSGradientOrientation?
-    public var trackSize: CGFloat
-    public var trackThickness: CGFloat
+    public var trackSize: Double
+    public var trackThickness: Double
     public var trackTintColor: Color?
     public var trackTintColorStart: Color?
     public var trackTintColorEnd: Color?
     public var trackColorOrientation: EDTSGradientOrientation?
-    public var trackPaddingTop: CGFloat
-    public var trackPaddingBottom: CGFloat
-    public var trackInnerShadowOpacity: Float?
-    public var trackInnerShadowRadius: CGFloat?
+    public var trackPaddingTop: Double
+    public var trackPaddingBottom: Double
+    public var trackInnerShadowOpacity: Double?
+    public var trackInnerShadowRadius: Double?
     public var trackInnerShadowOffset: CGSize?
     public var trackInnerShadowColor: Color?
-    public var trackShadowOpacity: Float
-    public var trackShadowRadius: CGFloat
+    public var trackShadowOpacity: Double
+    public var trackShadowRadius: Double
     public var trackShadowOffset: CGSize
     public var trackShadowColor: Color?
 
@@ -101,28 +69,28 @@ public struct EDTSCircularLoading: View {
     @State private var startDate = Date()
 
     public init(
-        value: CGFloat = 0,
-        maxValue: CGFloat = 100,
+        value: Double = 0,
+        maxValue: Double = 100,
         lineCapStyle: CGLineCap = .round,
-        doubleArcGap: CGFloat = 4,
+        doubleArcGap: Double = 4,
         trackFillTintColor: Color? = nil,
         trackFillTintColorStart: Color? = nil,
         trackFillTintColorEnd: Color? = nil,
         trackFillColorOrientation: EDTSGradientOrientation? = nil,
-        trackSize: CGFloat = 50,
-        trackThickness: CGFloat = -1,
+        trackSize: Double = 50,
+        trackThickness: Double = -1,
         trackTintColor: Color? = nil,
         trackTintColorStart: Color? = nil,
         trackTintColorEnd: Color? = nil,
         trackColorOrientation: EDTSGradientOrientation? = nil,
-        trackPaddingTop: CGFloat = 0,
-        trackPaddingBottom: CGFloat = 0,
-        trackInnerShadowOpacity: Float? = nil,
-        trackInnerShadowRadius: CGFloat? = nil,
+        trackPaddingTop: Double = 0,
+        trackPaddingBottom: Double = 0,
+        trackInnerShadowOpacity: Double? = nil,
+        trackInnerShadowRadius: Double? = nil,
         trackInnerShadowOffset: CGSize? = nil,
         trackInnerShadowColor: Color? = nil,
-        trackShadowOpacity: Float = 0,
-        trackShadowRadius: CGFloat = 0,
+        trackShadowOpacity: Double = 0,
+        trackShadowRadius: Double = 0,
         trackShadowOffset: CGSize = .zero,
         trackShadowColor: Color? = nil,
         isIntermittentState: Bool = false,
@@ -197,7 +165,7 @@ public struct EDTSCircularLoading: View {
 
     // MARK: Resolved values
     
-    private var resolvedFill: EDTSRingFill {
+    private var resolvedFill: EDTSCircularRingType {
         edtsResolveFill(
             solid: trackFillTintColor, start: trackFillTintColorStart, end: trackFillTintColorEnd,
             orientation: trackFillColorOrientation,
@@ -205,7 +173,7 @@ public struct EDTSCircularLoading: View {
         )
     }
 
-    private var resolvedTrackFill: EDTSRingFill {
+    private var resolvedTrackFill: EDTSCircularRingType {
         edtsResolveFill(
             solid: trackTintColor, start: trackTintColorStart, end: trackTintColorEnd,
             orientation: trackColorOrientation,
@@ -345,11 +313,11 @@ public struct EDTSCircularLoading: View {
             .mask(
                 EDTSRingArc(radius: g.radius, lineWidth: g.thickness, lineCap: lineCapStyle, start: 0, end: 1)
             )
-            .edtsShadow(resolvedTrackShadow)
+            .edtsCircularShadow(resolvedTrackShadow)
     }
 
     private func arc(
-        fill: EDTSRingFill,
+        fill: EDTSCircularRingType,
         radius: CGFloat,
         lineWidth: CGFloat,
         start: CGFloat,
@@ -400,7 +368,7 @@ public struct EDTSCircularLoading: View {
 
     // MARK: Setup and Styling
 
-    private func setupBgColor(_ fill: EDTSRingFill) -> some View {
+    private func setupBgColor(_ fill: EDTSCircularRingType) -> some View {
         Rectangle().fill(fill.shapeStyle)
     }
 
@@ -499,57 +467,16 @@ public struct EDTSRingShadow {
         self.radius = radius
         self.offset = offset
     }
-
+    
     public static let defaultInner = EDTSRingShadow(opacity: 0.10, radius: 2)
 
-    public static func inner(color: Color?, opacity: Float?, radius: CGFloat?, offset: CGSize?) -> EDTSRingShadow {
+    public static func inner(color: Color?, opacity: Double?, radius: Double?, offset: CGSize?) -> EDTSRingShadow {
         EDTSRingShadow(
             color: color,
-            opacity: Double(opacity ?? 0.10),
+            opacity: opacity ?? 0.10,
             radius: radius ?? 2,
             offset: offset ?? .zero
         )
-    }
-}
-
-public func edtsResolveFill(
-    solid: Color?, start: Color?, end: Color?,
-    orientation: EDTSGradientOrientation?, fallback: EDTSRingFill
-) -> EDTSRingFill {
-    if start != nil || end != nil {
-        return .gradient(start: start ?? .clear, end: end ?? .clear, orientation: orientation ?? .horizontal)
-    }
-    if let solid { return .solid(solid) }
-    return fallback
-}
-
-public func edtsEaseInOut(_ x: Double) -> Double {
-    let x1 = 0.42, y1 = 0.0, x2 = 0.58, y2 = 1.0
-    func bezier(_ t: Double, _ a: Double, _ b: Double) -> Double {
-        let mt = 1 - t
-        return 3 * mt * mt * t * a + 3 * mt * t * t * b + t * t * t
-    }
-    var lo = 0.0, hi = 1.0
-    for _ in 0..<24 {
-        let mid = (lo + hi) / 2
-        if bezier(mid, x1, x2) < x { lo = mid } else { hi = mid }
-    }
-    return bezier((lo + hi) / 2, y1, y2)
-}
-
-public extension View {
-    @ViewBuilder
-    func edtsShadow(_ shadow: EDTSRingShadow?) -> some View {
-        if let shadow, shadow.opacity > 0 {
-            self.shadow(
-                color: (shadow.color ?? EDTSColor.black).opacity(shadow.opacity),
-                radius: shadow.radius,
-                x: shadow.offset.width,
-                y: shadow.offset.height
-            )
-        } else {
-            self
-        }
     }
 }
 

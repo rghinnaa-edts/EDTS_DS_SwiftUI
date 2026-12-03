@@ -89,6 +89,21 @@ extension View {
             .background(shape.fill(fill))
             .clipShape(shape)
     }
+    
+    //MARK: Circular Shadow
+    @ViewBuilder
+    func edtsCircularShadow(_ shadow: EDTSRingShadow?) -> some View {
+        if let shadow, shadow.opacity > 0 {
+            self.shadow(
+                color: (shadow.color ?? EDTSColor.black).opacity(shadow.opacity),
+                radius: shadow.radius,
+                x: shadow.offset.width,
+                y: shadow.offset.height
+            )
+        } else {
+            self
+        }
+    }
 }
 
 // MARK: - Enum
@@ -105,6 +120,38 @@ public enum Position {
     case bottom
     case leading
     case trailing
+}
+
+public enum EDTSIntermittentAnimationType {
+    case stretch
+    case fixed
+    case doubleArc
+}
+
+public enum EDTSGradientOrientation {
+    case horizontal
+    case vertical
+    case diagonalUp
+    case diagonalDown
+    
+    var unitPoints: (start: UnitPoint, end: UnitPoint) {
+        switch self {
+        case .horizontal: return (UnitPoint(x: 0, y: 0.5), UnitPoint(x: 1, y: 0.5))
+        case .vertical:   return (UnitPoint(x: 0.5, y: 0), UnitPoint(x: 0.5, y: 1))
+        case .diagonalUp: return Self.diagonal(angleDegrees: 10)
+        case .diagonalDown:
+            let p = Self.diagonal(angleDegrees: 170)
+            return (p.end, p.start)
+        }
+    }
+
+    private static func diagonal(angleDegrees: CGFloat) -> (start: UnitPoint, end: UnitPoint) {
+        let r = angleDegrees * .pi / 180
+        let dx = cos(r), dy = -sin(r)
+        let scale = min(0.5 / max(abs(dx), 0.0001), 0.5 / max(abs(dy), 0.0001))
+        return (UnitPoint(x: 0.5 - dx * scale, y: 0.5 - dy * scale),
+                UnitPoint(x: 0.5 + dx * scale, y: 0.5 + dy * scale))
+    }
 }
 
 // MARK: - Custom Shape for per-corner radius
@@ -590,4 +637,16 @@ public struct CouponShape: Shape {
         path.closeSubpath()
         return path
     }
+}
+
+//MARK: Setup Background
+public func edtsResolveFill(
+    solid: Color?, start: Color?, end: Color?,
+    orientation: EDTSGradientOrientation?, fallback: EDTSCircularRingType
+) -> EDTSCircularRingType {
+    if start != nil || end != nil {
+        return .gradient(start: start ?? .clear, end: end ?? .clear, orientation: orientation ?? .horizontal)
+    }
+    if let solid { return .solid(solid) }
+    return fallback
 }
