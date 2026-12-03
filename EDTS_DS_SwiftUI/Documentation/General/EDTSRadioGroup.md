@@ -10,7 +10,7 @@
   - `vertical`
   - `horizontal`
   - `spanGrid(Int)` for a fixed-column grid
-- **Configurable spacing:** adjust horizontal and vertical spacing independently.
+- **Configurable spacing and padding:** adjust horizontal and vertical spacing independently, and optionally override the outer padding on each edge.
 - **Radio button customization:** use the `configureRadioButton(_:)` modifier to style every radio button in the group (colors, fonts, state, etc.) without rebuilding them manually.
 
 ---
@@ -94,8 +94,8 @@ EDTSRadioGroup(data: items, selectedIndex: $selected, displayMode: .spanGrid(3))
 
 | Initializer | Description |
 | ----------- | ----------- |
-| `init(data:selectedIndex:displayMode:horizontalSpacing:verticalSpacing:)` | Items as `[[String]]` (`[title, description]` per item) |
-| `init(dataAttributed:selectedIndex:displayMode:horizontalSpacing:verticalSpacing:)` | Items as `[[AttributedString]]` (`[title, description]` per item) |
+| `init(data:selectedIndex:displayMode:horizontalSpacing:verticalSpacing:paddingTop:paddingBottom:paddingLeading:paddingTrailing:)` | Items as `[[String]]` (`[title, description]` per item) |
+| `init(dataAttributed:selectedIndex:displayMode:horizontalSpacing:verticalSpacing:paddingTop:paddingBottom:paddingLeading:paddingTrailing:)` | Items as `[[AttributedString]]` (`[title, description]` per item) |
 
 ---
 
@@ -141,12 +141,16 @@ public enum EDTSSelectionDisplayMode: Equatable {
 | `selectedIndex` | `Binding<Int?>` | Required | Index of the currently selected item. `nil` means no selection |
 | `displayMode` | `EDTSSelectionDisplayMode` | `.vertical` | Layout mode (`.vertical`, `.horizontal`, `.spanGrid(Int)`) |
 
-### Spacing Properties
+### Layout Properties
 
 | Property Name | Type | Default | Description |
 | ------------- | ---- | ------- | ----------- |
 | `horizontalSpacing` | `CGFloat` | `8` | Horizontal spacing between items (used by `.horizontal` and `.spanGrid`) |
 | `verticalSpacing` | `CGFloat` | `8` | Vertical spacing between rows (used by `.vertical` and `.spanGrid`) |
+| `paddingTop` | `CGFloat?` | `nil` | Top padding around the group content. When `nil`, it uses the automatic ripple bleed |
+| `paddingBottom` | `CGFloat?` | `nil` | Bottom padding around the group content. When `nil`, it uses the automatic ripple bleed |
+| `paddingLeading` | `CGFloat?` | `nil` | Leading padding around the group content. When `nil`, it uses the automatic ripple bleed |
+| `paddingTrailing` | `CGFloat?` | `nil` | Trailing padding around the group content. When `nil`, it uses the automatic ripple bleed |
 
 ---
 
@@ -156,7 +160,7 @@ public enum EDTSSelectionDisplayMode: Equatable {
 | -------- | ----------- |
 | `configureRadioButton(_ configure: @escaping (inout EDTSRadioButton) -> Void) -> EDTSRadioGroup` | Customizes every [`EDTSRadioButton`](EDTSRadioButton_SwiftUI.md) rendered inside the group. Returns a new `EDTSRadioGroup`, so call it directly on the group |
 
-> **Note:** The group sets `isActive` and `onTapRadioButton` on every button **after** your configuration closure runs. Values you set for those two properties inside `configureRadioButton` are overwritten. Title and description text cannot be changed here either, because they come from the group's data.
+> **Note:** The group sets `isActive` and `onTapRadioButton` on every button **after** your configuration closure runs. Values you set for those two properties inside `configureRadioButton` are overwritten. Title and description text cannot be changed here either, because they come from the group's data. The closure is also called once on a default `EDTSRadioButton()` "probe" to read `boxSize` (default `20` if unset) for the automatic padding, so keep it free of side effects.
 
 ---
 
@@ -185,6 +189,7 @@ public enum EDTSSelectionDisplayMode: Equatable {
 
 - Items are identified by their index, so reordering `data` changes which row is considered selected
 - The group applies one configuration to all radio buttons. It has no per-item disabled state. Setting `radioButton.radioButtonState = .disabled` in `configureRadioButton` disables every item
+- **Automatic padding (ripple bleed):** to keep the radio button ripple from being clipped by the `ScrollView`, the group pads its content by `boxSize × (1.8 − 1) / 2` on each edge (`8` for the default box size of `20`). Set `paddingTop`, `paddingBottom`, `paddingLeading`, or `paddingTrailing` to override any edge.
 
 ---
 

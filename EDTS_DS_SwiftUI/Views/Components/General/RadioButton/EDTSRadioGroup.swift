@@ -7,14 +7,6 @@
 
 import SwiftUI
 
-// MARK: - Enum
-
-public enum EDTSSelectionDisplayMode: Equatable {
-    case vertical
-    case horizontal
-    case spanGrid(Int)
-}
-
 // MARK: - Preference Keys
 
 private struct RadioContainerWidthKey: PreferenceKey {

@@ -10,7 +10,7 @@
   - `vertical`
   - `horizontal`
   - `spanGrid(Int)` for a fixed-column grid
-- **Configurable spacing:** adjust horizontal and vertical spacing independently.
+- **Configurable spacing and padding:** adjust horizontal and vertical spacing independently, and optionally override the outer padding on each edge.
 - **Checkbox customization:** use the `configureCheckbox(_:)` modifier to style every checkbox in the group (type, state, colors, fonts, etc.) without rebuilding them manually.
 
 ---
@@ -129,7 +129,7 @@ EDTSCheckboxGroup(
 }
 ```
 
-`configureCheckbox(_:)` is called once per item, receiving the `EDTSCheckbox` as `inout`. It returns a copy of the group, so it can be chained like a regular modifier.
+`configureCheckbox(_:)` is called once per item, receiving the `EDTSCheckbox` as `inout`. It is also called once on a default `EDTSCheckbox()` "probe" to read `boxSize` (or `iconSize + iconPadding * 2`) and `paddingLeading`, which are used to calculate the automatic padding. Keep the closure free of side effects. It returns a copy of the group, so it can be chained like a regular modifier.
 
 > **Note:** the group sets `isActive` and `onTapCheckbox` **after** the configurator runs. Any value assigned to these two properties inside the closure is overwritten, because selection is fully controlled by `selectedIndices`.
 
@@ -143,10 +143,19 @@ let selectedTitles = selected.sorted().map { items[$0] }
 
 ---
 
+## Initializers
+
+| Initializer | Description |
+| ----------- | ----------- |
+| `init(data:selectedIndices:displayMode:horizontalSpacing:verticalSpacing:paddingTop:paddingBottom:paddingLeading:paddingTrailing:)` | Items as `[String]` |
+| `init(dataAttributed:selectedIndices:displayMode:horizontalSpacing:verticalSpacing:paddingTop:paddingBottom:paddingLeading:paddingTrailing:)` | Items as `[AttributedString]` |
+
+---
+
 ## Enum
 
 ```swift
-public enum CheckboxGroupDisplayMode: Equatable {
+public enum EDTSSelectionDisplayMode: Equatable {
     case vertical
     case horizontal
     case spanGrid(Int)
@@ -170,7 +179,7 @@ public enum CheckboxGroupDisplayMode: Equatable {
 | `data` | `[String]` | `[]` | Plain-text titles, one per checkbox; ignored if `dataAttributed` is non-empty |
 | `dataAttributed` | `[AttributedString]` | `[]` | Rich-text titles, one per checkbox; takes precedence over `data` |
 | `selectedIndices` | `Binding<Set<Int>>` | — | Indices of the currently selected items (required). Updated automatically when a checkbox is tapped |
-| `displayMode` | `CheckboxGroupDisplayMode` | .vertical | Layout of the group: `.vertical`, `.horizontal`, or `.spanGrid(Int)` (required) |
+| `displayMode` | `EDTSSelectionDisplayMode` | `.vertical` | Layout of the group: `.vertical`, `.horizontal`, or `.spanGrid(Int)` |
 
 ### Layout
 
@@ -178,12 +187,16 @@ public enum CheckboxGroupDisplayMode: Equatable {
 | -------------- | ---- | ------- | ----------- |
 | `horizontalSpacing` | `CGFloat` | `8` | Spacing between items on the horizontal axis. Used by `.horizontal` and `.spanGrid`; has no effect on `.vertical` |
 | `verticalSpacing` | `CGFloat` | `8` | Spacing between items on the vertical axis. Used by `.vertical` and `.spanGrid`; has no effect on `.horizontal` |
+| `paddingTop` | `CGFloat?` | `nil` | Top padding around the group content. When `nil`, it uses the automatic ripple bleed |
+| `paddingBottom` | `CGFloat?` | `nil` | Bottom padding around the group content. When `nil`, it uses the automatic ripple bleed |
+| `paddingLeading` | `CGFloat?` | `nil` | Leading padding around the group content. When `nil`, it uses the ripple bleed minus the checkbox's own leading padding (default `2`), never below `0` |
+| `paddingTrailing` | `CGFloat?` | `nil` | Trailing padding around the group content. When `nil`, it uses the automatic ripple bleed |
 
 ### Functions
 
 | Function | Returns | Description |
 | -------- | ------- | ----------- |
-| `configureCheckbox(_ configure: @escaping (inout EDTSCheckbox) -> Void)` | `EDTSCheckboxGroup` | Registers a closure applied to every `EDTSCheckbox` in the group before selection state is applied. Use it to set `checkboxType`, `checkboxState`, colors, fonts, icon, padding, etc. |
+| `configureCheckbox(_ configure: @escaping (inout EDTSCheckbox) -> Void)` | `EDTSCheckboxGroup` | Registers a closure applied to every `EDTSCheckbox` in the group before selection state is applied (and to one probe checkbox used to calculate the automatic padding). Use it to set `checkboxType`, `checkboxState`, colors, fonts, icon, padding, etc. |
 
 ---
 
@@ -208,6 +221,8 @@ All other `EDTSCheckbox` properties keep their own defaults (see [`EDTSCheckbox`
 - Each layout wraps its content in its own `ScrollView`. When placing the group inside another `ScrollView` of the same axis, give it a bounded height/width (or use a layout that does not need nested scrolling) to avoid unexpected sizing.
 - `EDTSCheckboxGroup` currently supports multi-selection only (`Set<Int>`). For single-selection behavior, constrain `selectedIndices` to at most one element in the binding's setter or on the caller side.
 - `configureCheckbox(_:)` replaces any previously registered configurator — only the last call applies.
+- **Automatic padding (ripple bleed):** to keep the checkbox ripple from being clipped by the `ScrollView`, the group pads its content by `boxSize × (1.8 − 1) / 2` on each edge. The leading edge subtracts the checkbox's own `paddingLeading` (default `2`). Set `paddingTop`, `paddingBottom`, `paddingLeading`, or `paddingTrailing` to override any edge.
+- In `.spanGrid`, the padding is applied outside the measured container width, so the column width is calculated from the width without padding.
 
 ---
 

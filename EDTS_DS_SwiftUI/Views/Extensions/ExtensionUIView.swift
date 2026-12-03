@@ -23,6 +23,12 @@ public enum Position {
     case trailing
 }
 
+public enum EDTSSelectionDisplayMode: Equatable {
+    case vertical
+    case horizontal
+    case spanGrid(Int)
+}
+
 // MARK: - Rounded Corner Shape (per-corner radius, mirrors UIRectCorner)
 
 public struct RoundedCorner: Shape {
