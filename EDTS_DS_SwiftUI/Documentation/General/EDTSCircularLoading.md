@@ -1,6 +1,6 @@
 # EDTSCircularLoading
 
-`EDTSCircularLoadingView` is a SwiftUI circular progress ring drawn with masked solid or gradient fills. It supports determinate progress with an animated fill, solid or gradient track/fill colors, inner and drop shadows, and an indeterminate "intermittent" mode with three animation styles (`stretch`, `fixed`, `doubleArc`).
+`EDTSCircularLoading` is a SwiftUI circular progress ring drawn with masked solid or gradient fills. It supports determinate progress with an animated fill, solid or gradient track/fill colors, inner and drop shadows, and an indeterminate "intermittent" mode with three animation styles (`stretch`, `fixed`, `doubleArc`).
 
 ## Preview
 
@@ -17,10 +17,10 @@
 
 ```swift
 struct ContentView: View {
-    @State private var value: CGFloat = 40
+    @State private var value: Double = 40
 
     var body: some View {
-        EDTSCircularLoadingView(
+        EDTSCircularLoading(
             value: value,        // animates the fill from its current position
             maxValue: 100,
             trackTintColor: Color(.systemGray5),
@@ -33,7 +33,7 @@ struct ContentView: View {
 ### 2. Custom Size, Gradient Fill and Inner Shadow
 
 ```swift
-EDTSCircularLoadingView(
+EDTSCircularLoading(
     value: value,
     trackFillTintColorStart: .purple,
     trackFillTintColorEnd: .pink,
@@ -50,7 +50,7 @@ EDTSCircularLoadingView(
 ### 3. Indeterminate ("Intermittent") Progress
 
 ```swift
-EDTSCircularLoadingView(
+EDTSCircularLoading(
     isIntermittentState: true,
     intermittentAnimationType: .stretch   // or .fixed, .doubleArc
 )
@@ -59,7 +59,7 @@ EDTSCircularLoadingView(
 ### 4. Double Arc
 
 ```swift
-EDTSCircularLoadingView(
+EDTSCircularLoading(
     trackSize: 64,
     isIntermittentState: true,
     intermittentAnimationType: .doubleArc
@@ -74,22 +74,22 @@ All properties are set through the initializer. Every parameter is optional and 
 
 | Property Name | Type | Default | Description |
 | -------------- | ---- | ------- | ----------- |
-| `value` | `CGFloat` | `0` | Current progress value; clamped between `0` and `maxValue` |
-| `maxValue` | `CGFloat` | `100` | Upper bound for `value`. If `maxValue <= 0`, progress is `0` |
-| `trackSize` | `CGFloat` | `50` | Outer diameter of the ring (the view is `trackSize` × `trackSize`) |
-| `trackThickness` | `CGFloat` | `-1` | Stroke width of the ring; any negative value resolves to a default of `6` |
+| `value` | `Double` | `0` | Current progress value; clamped between `0` and `maxValue` |
+| `maxValue` | `Double` | `100` | Upper bound for `value`. If `maxValue <= 0`, progress is `0` |
+| `trackSize` | `Double` | `50` | Outer diameter of the ring (the view is `trackSize` × `trackSize`) |
+| `trackThickness` | `Double` | `-1` (`6`) | Stroke width of the ring; any negative value resolves to `6` |
 | `lineCapStyle` | `CGLineCap` | `.round` | Stroke line cap: `.round`, `.square`, or `.butt` |
-| `trackPaddingTop` | `CGFloat` | `0` | Inset applied to the fill ring's outer edge relative to the track |
-| `trackPaddingBottom` | `CGFloat` | `0` | Inset applied to the fill ring's inner edge relative to the track |
+| `trackPaddingTop` | `Double` | `0` | Inset applied to the fill ring's outer edge relative to the track |
+| `trackPaddingBottom` | `Double` | `0` | Inset applied to the fill ring's inner edge relative to the track |
 
 ### Track Color Properties
 
 | Property Name | Type | Default | Description |
 | -------------- | ---- | ------- | ----------- |
-| `trackTintColor` | `Color?` | `EDTSColor.grey20` | Solid track color, used when no gradient start/end is set |
+| `trackTintColor` | `Color?` | `nil` (`EDTSColor.grey20`) | Solid track color, used when no gradient start/end is set |
 | `trackTintColorStart` | `Color?` | `nil` | Gradient start color for the track; setting either start or end switches the track to a gradient |
 | `trackTintColorEnd` | `Color?` | `nil` | Gradient end color for the track; setting either start or end switches the track to a gradient |
-| `trackColorOrientation` | `EDTSGradientOrientation?` | `.horizontal` | Gradient direction for the track |
+| `trackColorOrientation` | `EDTSGradientOrientation?` | `nil` (`.horizontal`) | Gradient direction for the track |
 
 ### Fill Color Properties
 
@@ -98,7 +98,7 @@ All properties are set through the initializer. Every parameter is optional and 
 | `trackFillTintColor` | `Color?` | `nil` | Solid fill color, used when no gradient start/end is set |
 | `trackFillTintColorStart` | `Color?` | `nil` | Gradient start color for the fill; setting either start or end switches the fill to a gradient |
 | `trackFillTintColorEnd` | `Color?` | `nil` | Gradient end color for the fill; setting either start or end switches the fill to a gradient |
-| `trackFillColorOrientation` | `EDTSGradientOrientation?` | `.horizontal` | Gradient direction for the fill |
+| `trackFillColorOrientation` | `EDTSGradientOrientation?` | `nil` (`.horizontal`) | Gradient direction for the fill |
 
 > **Note:** When no fill color is set at all (solid or gradient), the fill uses a default horizontal gradient from `EDTSColor.skyblueLeading` to `EDTSColor.skyblueTrailing`. If only one of start/end is set, the missing color is `clear`.
 
@@ -119,8 +119,8 @@ The drop shadow is only rendered when `trackShadowOpacity > 0`.
 
 | Property Name | Type | Default | Description |
 | -------------- | ---- | ------- | ----------- |
-| `trackShadowOpacity` | `Float` | `0` | Drop shadow opacity applied to the track |
-| `trackShadowRadius` | `CGFloat` | `0` | Drop shadow blur radius |
+| `trackShadowOpacity` | `Double` | `0` | Drop shadow opacity applied to the track |
+| `trackShadowRadius` | `Double` | `0` | Drop shadow blur radius |
 | `trackShadowOffset` | `CGSize` | `.zero` | Drop shadow offset |
 | `trackShadowColor` | `Color?` | `nil` (`EDTSColor.black`) | Drop shadow color |
 
@@ -128,9 +128,9 @@ The drop shadow is only rendered when `trackShadowOpacity > 0`.
 
 | Property Name | Type | Default | Description |
 | -------------- | ---- | ------- | ----------- |
-| `trackInnerShadowOpacity` | `Float?` | `0.10` | Inner shadow opacity. Set `0` to hide the inner shadow |
-| `trackInnerShadowRadius` | `CGFloat?` | `2` | Inner shadow blur radius |
-| `trackInnerShadowOffset` | `CGSize?` | `.zero` | Inner shadow offset |
+| `trackInnerShadowOpacity` | `Double?` | `nil` (`0.10`) | Inner shadow opacity. Set `0` to hide the inner shadow |
+| `trackInnerShadowRadius` | `Double?` | `nil` (`2`) | Inner shadow blur radius |
+| `trackInnerShadowOffset` | `CGSize?` | `nil` (`.zero`) | Inner shadow offset |
 | `trackInnerShadowColor` | `Color?` | `nil` (`EDTSColor.black`) | Inner shadow color |
 
 ### Intermittent Properties
@@ -139,7 +139,7 @@ The drop shadow is only rendered when `trackShadowOpacity > 0`.
 | -------------- | ---- | ------- | ----------- |
 | `isIntermittentState` | `Bool` | `false` | Enables/disables the indeterminate looping animation |
 | `intermittentAnimationType` | `EDTSIntermittentAnimationType` | `.stretch` | Animation type for the intermittent state: `.stretch`, `.fixed`, `.doubleArc` |
-| `doubleArcGap` | `CGFloat` | `4` | Radial gap between the outer fill ring and the inner double-arc ring, used only in `.doubleArc` mode |
+| `doubleArcGap` | `Double` | `4` | Radial gap between the outer fill ring and the inner double-arc ring, used only in `.doubleArc` mode |
 
 ### `EDTSIntermittentAnimationType` Enum
 
@@ -150,6 +150,8 @@ public enum EDTSIntermittentAnimationType {
     case doubleArc
 }
 ```
+
+This enum is shared with `EDTSProgressTracker`, which only renders `.stretch` and `.fixed`.
 
 ## Intermittent Animation Types
 
@@ -168,15 +170,18 @@ public enum EDTSIntermittentAnimationType {
 | Determinate fill change | `1.0s` ease-in-ease-out animation of the fill amount. Retargeting mid-animation continues from the current position |
 | Initial fill | On first appearance the fill animates from `0` to the current `value` |
 | Fill at zero | No arc is drawn at `0`, so a round cap does not leave a residual dot |
-| Fill at 100% | Drawn as a full closed ring (no cap seam) |
+| Round caps | In determinate mode the arc is shortened by the cap length at both ends, so the visible fill matches the actual ratio |
+| Fill at 100% | From about `99.5%` upward the fill is drawn as a full closed ring (no cap seam) |
 | Intermittent animation | Continuous, time-based loop driven by a `TimelineView`. It restarts when the view appears or when `intermittentAnimationType` changes |
 
 ## Notes
 
 - While `isIntermittentState` is `true`, `value` is ignored visually. Changes to it are tracked without animation, so the determinate ring starts from the latest value when you switch back
 - The inner shadow is rendered only when its opacity is greater than `0`. It is not drawn in `.doubleArc` mode
+- In `.doubleArc`, the track is hidden along with the inner shadow, so `trackShadow*` has no visible effect
 - `trackPaddingTop` and `trackPaddingBottom` reduce the fill thickness (`thickness - paddingTop - paddingBottom`). The fill thickness never goes below `0`
+- In determinate mode, the view exposes an accessibility value in the form `"N percent"`
 
 ---
 
-*For further customization, you can ask UX Engineer or wrap `EDTSCircularLoadingView` in your own view, or add additional functionality as required.*
+*For further customization, you can ask UX Engineer or wrap `EDTSCircularLoading` in your own view, or add additional functionality as required.*
