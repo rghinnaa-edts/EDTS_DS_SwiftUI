@@ -1,0 +1,513 @@
+//
+//  EDTSCircularLoading.swift
+//  EDTS_DS_SwiftUI
+//
+//  Created by Yovita Handayiani on 18/11/26.
+//
+
+import SwiftUI
+
+// MARK: - Enum
+
+public enum EDTSCircularRingType {
+    case solid(Color)
+    case gradient(start: Color, end: Color, orientation: EDTSGradientOrientation = .horizontal)
+    
+    var shapeStyle: AnyShapeStyle {
+        switch self {
+        case .solid(let color):
+            return AnyShapeStyle(color)
+        case .gradient(let start, let end, let orientation):
+            let p = orientation.unitPoints
+            return AnyShapeStyle(LinearGradient(colors: [start, end], startPoint: p.start, endPoint: p.end))
+        }
+    }
+}
+
+public struct EDTSCircularLoading: View {
+    // MARK: Properties
+
+    public var value: Double
+    public var maxValue: Double
+    public var lineCapStyle: CGLineCap
+    public var doubleArcGap: Double
+    public var trackFillTintColor: Color?
+    public var trackFillTintColorStart: Color?
+    public var trackFillTintColorEnd: Color?
+    public var trackFillColorOrientation: EDTSGradientOrientation?
+    public var trackSize: Double
+    public var trackThickness: Double
+    public var trackTintColor: Color?
+    public var trackTintColorStart: Color?
+    public var trackTintColorEnd: Color?
+    public var trackColorOrientation: EDTSGradientOrientation?
+    public var trackPaddingTop: Double
+    public var trackPaddingBottom: Double
+    public var trackInnerShadowOpacity: Double?
+    public var trackInnerShadowRadius: Double?
+    public var trackInnerShadowOffset: CGSize?
+    public var trackInnerShadowColor: Color?
+    public var trackShadowOpacity: Double
+    public var trackShadowRadius: Double
+    public var trackShadowOffset: CGSize
+    public var trackShadowColor: Color?
+
+    public var isIntermittentState: Bool
+    public var intermittentAnimationType: EDTSIntermittentAnimationType
+
+    // MARK: Private Variable
+    
+    private let fillAnimationDuration: Double = 1.0
+    private let stretchRotationDuration: Double = 2.4
+    private let stretchSweepDuration: Double = 1.33
+    private let fixedRotationDuration: Double = 1.0
+    private let fixedSweepFraction: CGFloat = 0.25
+    private let doubleArcRotationDuration: Double = 1.4
+    private let doubleArcSweepFraction: CGFloat = 0.75
+
+    @State private var displayedRatio: CGFloat = 0
+    @State private var startDate = Date()
+
+    public init(
+        value: Double = 0,
+        maxValue: Double = 100,
+        lineCapStyle: CGLineCap = .round,
+        doubleArcGap: Double = 4,
+        trackFillTintColor: Color? = nil,
+        trackFillTintColorStart: Color? = nil,
+        trackFillTintColorEnd: Color? = nil,
+        trackFillColorOrientation: EDTSGradientOrientation? = nil,
+        trackSize: Double = 50,
+        trackThickness: Double = -1,
+        trackTintColor: Color? = nil,
+        trackTintColorStart: Color? = nil,
+        trackTintColorEnd: Color? = nil,
+        trackColorOrientation: EDTSGradientOrientation? = nil,
+        trackPaddingTop: Double = 0,
+        trackPaddingBottom: Double = 0,
+        trackInnerShadowOpacity: Double? = nil,
+        trackInnerShadowRadius: Double? = nil,
+        trackInnerShadowOffset: CGSize? = nil,
+        trackInnerShadowColor: Color? = nil,
+        trackShadowOpacity: Double = 0,
+        trackShadowRadius: Double = 0,
+        trackShadowOffset: CGSize = .zero,
+        trackShadowColor: Color? = nil,
+        isIntermittentState: Bool = false,
+        intermittentAnimationType: EDTSIntermittentAnimationType = .stretch
+    ) {
+        self.value = value
+        self.maxValue = maxValue
+        self.lineCapStyle = lineCapStyle
+        self.doubleArcGap = doubleArcGap
+        self.trackFillTintColor = trackFillTintColor
+        self.trackFillTintColorStart = trackFillTintColorStart
+        self.trackFillTintColorEnd = trackFillTintColorEnd
+        self.trackFillColorOrientation = trackFillColorOrientation
+        self.trackSize = trackSize
+        self.trackThickness = trackThickness
+        self.trackTintColor = trackTintColor
+        self.trackTintColorStart = trackTintColorStart
+        self.trackTintColorEnd = trackTintColorEnd
+        self.trackColorOrientation = trackColorOrientation
+        self.trackPaddingTop = trackPaddingTop
+        self.trackPaddingBottom = trackPaddingBottom
+        self.trackInnerShadowOpacity = trackInnerShadowOpacity
+        self.trackInnerShadowRadius = trackInnerShadowRadius
+        self.trackInnerShadowOffset = trackInnerShadowOffset
+        self.trackInnerShadowColor = trackInnerShadowColor
+        self.trackShadowOpacity = trackShadowOpacity
+        self.trackShadowRadius = trackShadowRadius
+        self.trackShadowOffset = trackShadowOffset
+        self.trackShadowColor = trackShadowColor
+        self.isIntermittentState = isIntermittentState
+        self.intermittentAnimationType = intermittentAnimationType
+    }
+
+    // MARK: Body
+
+    public var body: some View {
+        Group {
+            if isIntermittentState {
+                TimelineView(.animation) { context in
+                    content(for: setupIntermittentAnimation(at: context.date))
+                }
+                .id(intermittentAnimationType)
+                .onAppear { startDate = Date() }
+            } else {
+                content(for: RingState(start: 0, end: displayedRatio, capCompensated: true))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityValue(Text("\(Int((calculateRatio * 100).rounded())) percent"))
+            }
+        }
+        .frame(width: trackSize, height: trackSize)
+        .onAppear { updateDisplayedRatio(to: calculateRatio) }
+        .onChange(of: calculateRatio) { newRatio in updateDisplayedRatio(to: newRatio) }
+    }
+
+    // MARK: Progress
+
+    private var calculateRatio: CGFloat {
+        guard maxValue > 0 else { return 0 }
+        let clamped = min(max(value, 0), maxValue)
+        return min(max(clamped / maxValue, 0), 1)
+    }
+
+    private func updateDisplayedRatio(to target: CGFloat) {
+        if isIntermittentState {
+            displayedRatio = target
+        } else {
+            withAnimation(.easeInOut(duration: fillAnimationDuration)) {
+                displayedRatio = target
+            }
+        }
+    }
+
+    // MARK: Resolved values
+    
+    private var resolvedFill: EDTSCircularRingType {
+        edtsResolveFill(
+            solid: trackFillTintColor, start: trackFillTintColorStart, end: trackFillTintColorEnd,
+            orientation: trackFillColorOrientation,
+            fallback: .gradient(start: EDTSColor.skyblueLeading, end: EDTSColor.skyblueTrailing, orientation: .horizontal)
+        )
+    }
+
+    private var resolvedTrackFill: EDTSCircularRingType {
+        edtsResolveFill(
+            solid: trackTintColor, start: trackTintColorStart, end: trackTintColorEnd,
+            orientation: trackColorOrientation,
+            fallback: .solid(EDTSColor.grey20)
+        )
+    }
+
+    private var resolvedInnerShadow: EDTSRingShadow {
+        .inner(color: trackInnerShadowColor, opacity: trackInnerShadowOpacity,
+               radius: trackInnerShadowRadius, offset: trackInnerShadowOffset)
+    }
+    
+    private var resolvedTrackShadow: EDTSRingShadow? {
+        guard trackShadowOpacity > 0 else { return nil }
+        return EDTSRingShadow(
+            color: trackShadowColor,
+            opacity: Double(trackShadowOpacity),
+            radius: trackShadowRadius,
+            offset: trackShadowOffset
+        )
+    }
+
+    // MARK: Ring state
+
+    private struct RingState {
+        var start: CGFloat = 0
+        var end: CGFloat = 0
+        var outerRotation: Angle = .zero
+        var innerRotation: Angle = .zero
+        var isDoubleArc = false
+        var capCompensated = false
+    }
+
+    private func setupIntermittentAnimation(at date: Date) -> RingState {
+        let t = max(date.timeIntervalSince(startDate), 0)
+        func phase(_ duration: Double) -> Double {
+            (t / duration).truncatingRemainder(dividingBy: 1)
+        }
+
+        switch intermittentAnimationType {
+        case .stretch:
+            let u = edtsEaseInOut(phase(stretchSweepDuration))
+            let keyTimes: [Double] = [0, 0.25, 0.75, 1]
+            let head = Self.interpolate(u, keyTimes: keyTimes, values: [0, 0, 0.75, 1])
+            let tail = Self.interpolate(u, keyTimes: keyTimes, values: [0, 0.75, 1, 1])
+            return RingState(
+                start: head,
+                end: tail,
+                outerRotation: .degrees(360 * phase(stretchRotationDuration))
+            )
+        case .fixed:
+            return RingState(
+                start: 0,
+                end: fixedSweepFraction,
+                outerRotation: .degrees(360 * phase(fixedRotationDuration))
+            )
+        case .doubleArc:
+            let p = phase(doubleArcRotationDuration)
+            return RingState(
+                start: 0,
+                end: doubleArcSweepFraction,
+                outerRotation: .degrees(360 * p),
+                innerRotation: .degrees(-360 * p),
+                isDoubleArc: true
+            )
+        }
+    }
+
+    // MARK: Geometry
+
+    private struct Geometry {
+        let diameter: CGFloat
+        let thickness: CGFloat
+        let paddingTop: CGFloat
+        let paddingBottom: CGFloat
+        let gap: CGFloat
+
+        var radius: CGFloat { max(diameter - thickness, 0) / 2 }
+        var outerEdge: CGFloat { radius + thickness / 2 }
+        var innerEdge: CGFloat { radius - thickness / 2 }
+        private var fillOuterEdge: CGFloat { outerEdge - paddingTop }
+        private var fillInnerEdge: CGFloat { innerEdge + paddingBottom }
+        var fillThickness: CGFloat { max(fillOuterEdge - fillInnerEdge, 0) }
+        var fillRadius: CGFloat { (fillOuterEdge + fillInnerEdge) / 2 }
+        var doubleArcInnerRadius: CGFloat { radius - thickness - gap }
+    }
+
+    private var geometry: Geometry {
+        Geometry(
+            diameter: trackSize,
+            thickness: trackThickness >= 0 ? trackThickness : 6,
+            paddingTop: trackPaddingTop,
+            paddingBottom: trackPaddingBottom,
+            gap: doubleArcGap
+        )
+    }
+
+    // MARK: Layers
+
+    @ViewBuilder
+    private func content(for state: RingState) -> some View {
+        let g = geometry
+        ZStack {
+            if !state.isDoubleArc {
+                track(g)
+                if resolvedInnerShadow.opacity > 0 {
+                    setupInnerShadow(g, shadow: resolvedInnerShadow)
+                }
+            }
+
+            arc(
+                fill: resolvedFill,
+                radius: g.fillRadius,
+                lineWidth: g.fillThickness,
+                start: state.start,
+                end: state.end,
+                rotation: state.outerRotation,
+                capCompensated: state.capCompensated
+            )
+
+            if state.isDoubleArc, g.doubleArcInnerRadius > 0 {
+                arc(
+                    fill: resolvedFill,
+                    radius: g.doubleArcInnerRadius,
+                    lineWidth: g.fillThickness,
+                    start: state.start,
+                    end: state.end,
+                    rotation: state.innerRotation
+                )
+            }
+        }
+        .frame(width: g.diameter, height: g.diameter)
+    }
+
+    private func track(_ g: Geometry) -> some View {
+        setupBgColor(resolvedTrackFill)
+            .mask(
+                EDTSRingArc(radius: g.radius, lineWidth: g.thickness, lineCap: lineCapStyle, start: 0, end: 1)
+            )
+            .edtsCircularShadow(resolvedTrackShadow)
+    }
+
+    private func arc(
+        fill: EDTSCircularRingType,
+        radius: CGFloat,
+        lineWidth: CGFloat,
+        start: CGFloat,
+        end: CGFloat,
+        rotation: Angle,
+        capCompensated: Bool = false
+    ) -> some View {
+        setupBgColor(fill)
+            .mask(
+                EDTSRingArc(
+                    radius: radius,
+                    lineWidth: lineWidth,
+                    lineCap: lineCapStyle,
+                    start: start,
+                    end: end,
+                    rotation: rotation,
+                    capCompensated: capCompensated
+                )
+            )
+    }
+
+    private func setupInnerShadow(_ g: Geometry, shadow: EDTSRingShadow) -> some View {
+        let color = (shadow.color ?? EDTSColor.black).opacity(shadow.opacity)
+        let sigma = max(shadow.radius / 2, 0.01)
+        let sourceWidth = max(sigma * 6, 4)
+
+        return ZStack {
+            Circle()
+                .stroke(color, lineWidth: sourceWidth)
+                .frame(width: (g.outerEdge + sourceWidth / 2) * 2,
+                       height: (g.outerEdge + sourceWidth / 2) * 2)
+
+            if g.innerEdge > 0 {
+                Circle()
+                    .fill(color)
+                    .frame(width: g.innerEdge * 2, height: g.innerEdge * 2)
+            }
+        }
+        .frame(width: g.diameter, height: g.diameter)
+        .blur(radius: sigma)
+        .offset(shadow.offset)
+        .mask(
+            EDTSRingBand(innerRadius: max(g.innerEdge, 0))
+                .fill(Color.black, style: FillStyle(eoFill: true))
+        )
+        .allowsHitTesting(false)
+    }
+
+    // MARK: Setup and Styling
+
+    private func setupBgColor(_ fill: EDTSCircularRingType) -> some View {
+        Rectangle().fill(fill.shapeStyle)
+    }
+
+    // MARK: Easing helpers
+    
+    private static func interpolate(_ x: Double, keyTimes: [Double], values: [Double]) -> Double {
+        for i in 1..<keyTimes.count where x <= keyTimes[i] {
+            let span = keyTimes[i] - keyTimes[i - 1]
+            let f = span > 0 ? (x - keyTimes[i - 1]) / span : 1
+            return values[i - 1] + (values[i] - values[i - 1]) * f
+        }
+        return values.last ?? 0
+    }
+}
+
+// MARK: - Shapes
+
+private struct EDTSRingArc: Shape {
+    public var radius: CGFloat
+    public var lineWidth: CGFloat
+    public var lineCap: CGLineCap
+    public var start: CGFloat = 0
+    public var end: CGFloat = 1
+    public var rotation: Angle = .zero
+    public var capCompensated: Bool = false
+
+    public var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(start, end) }
+        set {
+            start = newValue.first
+            end = newValue.second
+        }
+    }
+
+    public func path(in rect: CGRect) -> Path {
+        guard radius > 0, lineWidth > 0 else { return Path() }
+
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        var path = Path()
+
+        if end - start >= (capCompensated ? 0.995 : 0.9999) {
+            path.addEllipse(in: CGRect(
+                x: center.x - radius, y: center.y - radius,
+                width: radius * 2, height: radius * 2
+            ))
+        } else {
+            var s = start
+            var e = end
+            if capCompensated && lineCap != .butt {
+                let capFraction = (lineWidth / 2) / (2 * .pi * radius)
+                s += capFraction
+                e -= capFraction
+            }
+            guard e - s > 0.0001 else { return Path() }
+
+            let base = Angle.degrees(-90) + rotation
+            path.addArc(
+                center: center,
+                radius: radius,
+                startAngle: base + .degrees(Double(360 * s)),
+                endAngle: base + .degrees(Double(360 * e)),
+                clockwise: false
+            )
+        }
+
+        return path.strokedPath(StrokeStyle(lineWidth: lineWidth, lineCap: lineCap, lineJoin: .round))
+    }
+}
+
+// MARK: - Helpers
+
+private struct EDTSRingBand: Shape {
+    var innerRadius: CGFloat
+
+    public func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.addEllipse(in: rect)
+        let c = CGPoint(x: rect.midX, y: rect.midY)
+        path.addEllipse(in: CGRect(
+            x: c.x - innerRadius, y: c.y - innerRadius,
+            width: innerRadius * 2, height: innerRadius * 2
+        ))
+        return path
+    }
+}
+
+public struct EDTSRingShadow {
+    public var color: Color?
+    public var opacity: Double
+    public var radius: CGFloat
+    public var offset: CGSize
+
+    public init(color: Color? = nil, opacity: Double, radius: CGFloat, offset: CGSize = .zero) {
+        self.color = color
+        self.opacity = opacity
+        self.radius = radius
+        self.offset = offset
+    }
+    
+    public static let defaultInner = EDTSRingShadow(opacity: 0.10, radius: 2)
+
+    public static func inner(color: Color?, opacity: Double?, radius: Double?, offset: CGSize?) -> EDTSRingShadow {
+        EDTSRingShadow(
+            color: color,
+            opacity: opacity ?? 0.10,
+            radius: radius ?? 2,
+            offset: offset ?? .zero
+        )
+    }
+}
+
+// MARK: - Preview
+
+#Preview {
+    struct Demo: View {
+        @State private var value: CGFloat = 65
+        var body: some View {
+            VStack(spacing: 24) {
+                EDTSCircularLoading(value: value)
+
+                EDTSCircularLoading(
+                    value: value,
+                    trackFillTintColorStart: .purple,
+                    trackFillTintColorEnd: .pink,
+                    trackFillColorOrientation: .diagonalUp,
+                    trackSize: 80,
+                    trackThickness: 10
+                )
+
+                HStack(spacing: 24) {
+                    EDTSCircularLoading(isIntermittentState: true, intermittentAnimationType: .stretch)
+                    EDTSCircularLoading(isIntermittentState: true, intermittentAnimationType: .fixed)
+                    EDTSCircularLoading(trackSize: 64, isIntermittentState: true, intermittentAnimationType: .doubleArc)
+                }
+
+                Slider(value: $value, in: 0...100).padding(.horizontal)
+            }
+            .padding()
+        }
+    }
+    return Demo()
+}

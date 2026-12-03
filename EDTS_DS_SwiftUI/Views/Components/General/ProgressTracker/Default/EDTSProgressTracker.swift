@@ -8,7 +8,7 @@
 import SwiftUI
 import Combine
 
-public typealias EDTSTrackFill = EDTSRingFill
+public typealias EDTSTrackFill = EDTSCircularRingType
 public typealias EDTSTrackShadow = EDTSRingShadow
 
 // MARK: - View
@@ -397,7 +397,7 @@ public struct EDTSProgressTracker: View {
         ZStack(alignment: .topLeading) {
             // trackView
             setupBgColor(resolvedTrackFill, radius: trackRadius)
-                .edtsShadow(resolvedTrackShadow)
+                .edtsCircularShadow(resolvedTrackShadow)
                 .edtsInnerShadow(in: RoundedRectangle(cornerRadius: trackRadius), shadows: resolvedInnerShadows)
 
             // fullTrackView and fillView
