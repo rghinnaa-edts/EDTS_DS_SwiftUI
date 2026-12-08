@@ -6,14 +6,12 @@ The `EDTSTextField` component is a form input with a title above the value insid
 
 - Four states — `default`, `focus`, `error`, and `disabled` — each with its own colors, and a border and background that fade between them
 - Title with an optional required marker (`*`), and an `AttributedString` title for rich text
-- Leading and trailing icons, which can be tappable
 - Password mode with a show/hide button, and a clear button that appears when there is text
-- Support message below the field, and a character counter that stops typing at the limit
-- Read-only mode, keyboard type and return key options, and focus control from outside
-- Colors per state, fonts, and dimensions configurable through `EDTSTextFieldStyle`
 
 ## Preview
+
 ![Text Field Preview](https://res.cloudinary.com/dr6cm6n5f/image/upload/c_scale,h_100/v1779176347/WhatsApp_GIF_2026-05-19_at_14.35.04_x3phsr.gif)
+
 | State             | Preview                 |
 |-------------------|-------------------------|
 | `Default`         | ![Default Preview](https://res.cloudinary.com/dr6cm6n5f/image/upload/c_scale,h_80/v1779176325/Screenshot_2026-05-19_at_14.38.38_mdbmmu.png) |
@@ -87,6 +85,21 @@ EDTSTextField(
 
 The message is shown below the field, up to 3 lines.
 
+For rich text, use `supportMessageAttributed`:
+
+```swift
+var message = AttributedString("Sesuai ")
+var bold = AttributedString("KTP")
+bold.font = .system(size: 12, weight: .bold)
+message.append(bold)
+
+EDTSTextField(
+    text: $name,
+    title: "Nama lengkap",
+    supportMessageAttributed: message
+)
+```
+
 ### Error State
 
 The component doesn't validate anything itself. Set `state` to `.error` when your own validation fails, and use the support message to say why.
@@ -141,7 +154,6 @@ EDTSTextField(
 
 - The text is hidden, and a trailing eye icon shows or hides it.
 - Set `isPasswordToggleHide: true` to remove the eye icon and keep the text hidden.
-- In password mode the trailing icon is always the eye icon, so `iconTrailing` and `isClearable` have no effect.
 
 ### Clearable
 
@@ -152,8 +164,6 @@ EDTSTextField(
     isClearable: true
 )
 ```
-
-A clear icon fades in on the trailing side when the field has text, and empties it when tapped. Its space is always reserved, so the text doesn't shift when the icon appears.
 
 ### Character Counter
 
@@ -166,7 +176,6 @@ EDTSTextField(
 )
 ```
 
-- The counter shows `12/50` on the right below the field.
 - Typing and pasting stop at `counterMax`; extra characters are cut off.
 - Set `isCounterHide: true` to keep the limit but hide the counter.
 
@@ -235,6 +244,32 @@ style.cornerRadius = 12
 EDTSTextField(text: $name, title: "Nama", style: style)
 ```
 
+### With Custom Fonts
+
+The title, value, support message, and counter each have four font properties: `FontStyle`, `FontName`, `FontWeight`, and `FontSize`.
+
+```swift
+var style = EDTSTextFieldStyle()
+
+// Change only what you need; the rest keeps its default
+style.titleFontWeight = .bold
+style.titleFontSize = 16
+
+// A whole Font takes priority over name, weight, and size
+style.valueFontStyle = .system(size: 18, weight: .medium)
+style.valueFontSize = 30 // ignored, because valueFontStyle is set
+
+// A design system font
+style.supportFontStyle = EDTSFont.Klik.B2.Regular.font
+
+EDTSTextField(
+    text: $name,
+    title: "Nama",
+    supportMessage: "Sesuai KTP",
+    style: style
+)
+```
+
 ---
 
 ## Properties
@@ -248,20 +283,21 @@ init(
     titleAttributed: AttributedString? = nil,
     placeholder: String? = nil,
     supportMessage: String? = nil,
+    supportMessageAttributed: AttributedString? = nil,
     iconLeading: Image? = nil,
     iconTrailing: Image? = nil,
+    counterMax: Int? = nil,
     state: EDTSTextFieldState = .default,
+    style: EDTSTextFieldStyle = .init(),
     isRequired: Bool = false,
     isPassword: Bool = false,
     isPasswordToggleHide: Bool = false,
     isClearable: Bool = false,
     isReadOnly: Bool = false,
-    counterMax: Int? = nil,
     isCounterHide: Bool = false,
+    isFocused: Binding<Bool>? = nil,
     keyboardType: UIKeyboardType = .default,
     submitLabel: SubmitLabel = .done,
-    style: EDTSTextFieldStyle = .init(),
-    isFocused: Binding<Bool>? = nil,
     onIconLeadingTap: (() -> Void)? = nil,
     onIconTrailingTap: (() -> Void)? = nil,
     onSubmit: (() -> Void)? = nil
@@ -277,6 +313,7 @@ init(
 | `titleAttributed` | `AttributedString?` | `nil` | When set, shown instead of `title` |
 | `placeholder` | `String?` | `nil` | Hint shown while the field is empty |
 | `supportMessage` | `String?` | `nil` | Text below the field, up to 3 lines. Use it for hints and error messages |
+| `supportMessageAttributed` | `AttributedString?` | `nil` | When set, shown instead of `supportMessage` |
 | `iconLeading` | `Image?` | `nil` | Icon before the text |
 | `iconTrailing` | `Image?` | `nil` | Icon after the text. Not used in password mode or when `isClearable` is `true` |
 
@@ -368,13 +405,54 @@ All defaults are `EDTSColor` values.
 
 #### Fonts
 
+For the title, value, support message, and counter, the font is chosen in this order:
+
+1. `...FontStyle`, when it is set
+2. Otherwise, a custom font built from `...FontName` and `...FontSize`, with `...FontWeight` applied when set
+
+`FontWeight` is one of `.ultralight`, `.thin`, `.light`, `.regular`, `.medium`, `.semibold`, `.bold`, `.heavy`, or `.black`. A weight may have no visible effect if the font family doesn't include it; in that case, set `...FontName` to the font for that weight.
+
+##### Title and the required `*`
+
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `titleFont` | `Font` | `EDTSFont.Klik.H3.font` | Title and the `*` |
-| `valueFont` | `Font` | `EDTSFont.Klik.B2.Regular.font` | Text the user types |
-| `placeholderFont` | `Font` | `EDTSFont.Klik.B2.Regular.font` | Placeholder |
-| `supportFont` | `Font` | `EDTSFont.Klik.B4.Regular.font` | Support message |
-| `counterFont` | `Font` | `EDTSFont.Klik.B4.Regular.font` | Counter |
+| `titleFontStyle` | `Font?` | `nil` | A whole font. When set, the three properties below are ignored |
+| `titleFontName` | `String` | `EDTSFont.Klik.H3.fontName` | Font name |
+| `titleFontWeight` | `FontWeight?` | `nil` | Weight applied to the font. `nil` keeps the weight of the font name |
+| `titleFontSize` | `CGFloat` | `EDTSFont.Klik.H3.fontSize` | Font size |
+
+##### Text the user types
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `valueFontStyle` | `Font?` | `nil` | A whole font. When set, the three properties below are ignored |
+| `valueFontName` | `String` | `EDTSFont.Klik.B2.Regular.fontName` | Font name |
+| `valueFontWeight` | `FontWeight?` | `nil` | Weight applied to the font. `nil` keeps the weight of the font name |
+| `valueFontSize` | `CGFloat` | `EDTSFont.Klik.B2.Regular.fontSize` | Font size |
+
+##### Support message
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `supportFontStyle` | `Font?` | `nil` | A whole font. When set, the three properties below are ignored |
+| `supportFontName` | `String` | `EDTSFont.Klik.B4.Regular.fontName` | Font name |
+| `supportFontWeight` | `FontWeight?` | `nil` | Weight applied to the font. `nil` keeps the weight of the font name |
+| `supportFontSize` | `CGFloat` | `EDTSFont.Klik.B4.Regular.fontSize` | Font size |
+
+##### Counter
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `counterFontStyle` | `Font?` | `nil` | A whole font. When set, the three properties below are ignored |
+| `counterFontName` | `String` | `EDTSFont.Klik.B4.Regular.fontName` | Font name |
+| `counterFontWeight` | `FontWeight?` | `nil` | Weight applied to the font. `nil` keeps the weight of the font name |
+| `counterFontSize` | `CGFloat` | `EDTSFont.Klik.B4.Regular.fontSize` | Font size |
+
+##### Placeholder
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `placeholderFont` | `Font` | `EDTSFont.Klik.B2.Regular.font` | Placeholder. It doesn't follow the value font, so change both to keep them matching |
 
 #### Dimensions
 
@@ -390,7 +468,7 @@ All defaults are `EDTSColor` values.
 | `labelSpacing` | `CGFloat` | `8` | Space between the title and the value |
 | `supportSpacing` | `CGFloat` | `4` | Space between the field and the support message or counter |
 
-The value line is always 20pt tall.
+The value line is at least 20pt tall, and grows to fit a larger value font.
 
 ---
 
@@ -407,7 +485,7 @@ The value line is always 20pt tall.
 | `isPassword` and the eye icon is tapped | The text switches between hidden and visible. A focused field stays focused |
 | Tappable icon is tapped | Its `onIconLeadingTap` or `onIconTrailingTap` is called |
 | User taps the keyboard's return key | `onSubmit` is called |
-| `supportMessage` is set or the counter is visible | A row is shown below the field. The message is on the left and the counter on the right |
+| `supportMessage` or `supportMessageAttributed` is set, or the counter is visible | A row is shown below the field. The message is on the left and the counter on the right |
 | No support message and no counter | No row is shown, and no space is reserved for it |
 
 ### Trailing icon
@@ -438,4 +516,4 @@ These animations are fixed and can't be configured.
 
 ---
 
-*For further customization, wrap `EDTSTextField` in your own view, or contact the UX Engineering team.*
+*For further customization, you can ask UX Engineer or wrap `EDTSTextField` as required.*

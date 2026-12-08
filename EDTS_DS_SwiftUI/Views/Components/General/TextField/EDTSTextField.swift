@@ -90,11 +90,29 @@ public struct EDTSTextFieldStyle {
     public var clearIconTintColor: Color = EDTSColor.grey50
     public var iconPressColor: Color = EDTSColor.grey30.opacity(0.4)
 
-    public var titleFont: Font = EDTSFont.Klik.H3.font
-    public var valueFont: Font = EDTSFont.Klik.B2.Regular.font
+    // MARK: Fonts
+
+    public var titleFontStyle: Font?
+    public var titleFontName: String = EDTSFont.Klik.H3.fontName
+    public var titleFontWeight: FontWeight?
+    public var titleFontSize: CGFloat = EDTSFont.Klik.H3.fontSize
+
+    public var valueFontStyle: Font?
+    public var valueFontName: String = EDTSFont.Klik.B2.Regular.fontName
+    public var valueFontWeight: FontWeight?
+    public var valueFontSize: CGFloat = EDTSFont.Klik.B2.Regular.fontSize
+
     public var placeholderFont: Font = EDTSFont.Klik.B2.Regular.font
-    public var supportFont: Font = EDTSFont.Klik.B4.Regular.font
-    public var counterFont: Font = EDTSFont.Klik.B4.Regular.font
+
+    public var supportFontStyle: Font?
+    public var supportFontName: String = EDTSFont.Klik.B4.Regular.fontName
+    public var supportFontWeight: FontWeight?
+    public var supportFontSize: CGFloat = EDTSFont.Klik.B4.Regular.fontSize
+
+    public var counterFontStyle: Font?
+    public var counterFontName: String = EDTSFont.Klik.B4.Regular.fontName
+    public var counterFontWeight: FontWeight?
+    public var counterFontSize: CGFloat = EDTSFont.Klik.B4.Regular.fontSize
 
     public var cornerRadius: CGFloat = 4
     public var paddingTop: CGFloat = 12
@@ -107,6 +125,32 @@ public struct EDTSTextFieldStyle {
     public var supportSpacing: CGFloat = 4
 
     public init() {}
+
+    // MARK: Resolved fonts
+
+    var resolvedTitleFont: Font {
+        resolveFont(titleFontStyle, name: titleFontName, weight: titleFontWeight, size: titleFontSize)
+    }
+
+    var resolvedValueFont: Font {
+        resolveFont(valueFontStyle, name: valueFontName, weight: valueFontWeight, size: valueFontSize)
+    }
+
+    var resolvedSupportFont: Font {
+        resolveFont(supportFontStyle, name: supportFontName, weight: supportFontWeight, size: supportFontSize)
+    }
+
+    var resolvedCounterFont: Font {
+        resolveFont(counterFontStyle, name: counterFontName, weight: counterFontWeight, size: counterFontSize)
+    }
+
+    private func resolveFont(_ font: Font?, name: String, weight: FontWeight?, size: CGFloat) -> Font {
+        if let font { return font }
+
+        let custom = Font.custom(name, size: size)
+        guard let weight else { return custom }
+        return custom.weight(setupFontWeight(from: weight.rawValue))
+    }
 }
 
 // MARK: - Icon press style
@@ -136,76 +180,30 @@ public struct EDTSTextField: View {
     public var titleAttributed: AttributedString?
     public var placeholder: String?
     public var supportMessage: String?
+    public var supportMessageAttributed: AttributedString?
     public var iconLeading: Image?
     public var iconTrailing: Image?
+    public var counterMax: Int?
 
     public var state: EDTSTextFieldState
+    public var style: EDTSTextFieldStyle
     public var isRequired: Bool
     public var isPassword: Bool
     public var isPasswordToggleHide: Bool
     public var isClearable: Bool
     public var isReadOnly: Bool
-    public var counterMax: Int?
     public var isCounterHide: Bool
+    public var isFocused: Binding<Bool>?
+    
     public var keyboardType: UIKeyboardType
     public var submitLabel: SubmitLabel
-    public var style: EDTSTextFieldStyle
-
+    
     public var onIconLeadingTap: (() -> Void)?
     public var onIconTrailingTap: (() -> Void)?
     public var onSubmit: (() -> Void)?
-    public var isFocused: Binding<Bool>?
 
     @FocusState private var internalFocus: Bool
     @State private var isPasswordVisible: Bool = false
-
-    public init(
-        text: Binding<String>,
-        title: String? = nil,
-        titleAttributed: AttributedString? = nil,
-        placeholder: String? = nil,
-        supportMessage: String? = nil,
-        iconLeading: Image? = nil,
-        iconTrailing: Image? = nil,
-        state: EDTSTextFieldState = .default,
-        isRequired: Bool = false,
-        isPassword: Bool = false,
-        isPasswordToggleHide: Bool = false,
-        isClearable: Bool = false,
-        isReadOnly: Bool = false,
-        counterMax: Int? = nil,
-        isCounterHide: Bool = false,
-        keyboardType: UIKeyboardType = .default,
-        submitLabel: SubmitLabel = .done,
-        style: EDTSTextFieldStyle = .init(),
-        isFocused: Binding<Bool>? = nil,
-        onIconLeadingTap: (() -> Void)? = nil,
-        onIconTrailingTap: (() -> Void)? = nil,
-        onSubmit: (() -> Void)? = nil
-    ) {
-        self._text = text
-        self.title = title
-        self.titleAttributed = titleAttributed
-        self.placeholder = placeholder
-        self.supportMessage = supportMessage
-        self.iconLeading = iconLeading
-        self.iconTrailing = iconTrailing
-        self.state = state
-        self.isRequired = isRequired
-        self.isPassword = isPassword
-        self.isPasswordToggleHide = isPasswordToggleHide
-        self.isClearable = isClearable
-        self.isReadOnly = isReadOnly
-        self.counterMax = counterMax
-        self.isCounterHide = isCounterHide
-        self.keyboardType = keyboardType
-        self.submitLabel = submitLabel
-        self.style = style
-        self.isFocused = isFocused
-        self.onIconLeadingTap = onIconLeadingTap
-        self.onIconTrailingTap = onIconTrailingTap
-        self.onSubmit = onSubmit
-    }
 
     // MARK: Derived state
 
@@ -232,13 +230,69 @@ public struct EDTSTextField: View {
         return !isCounterHide
     }
 
+    private var hasSupportMessage: Bool {
+        supportMessageAttributed != nil || supportMessage != nil
+    }
+
     private var showsSupportRow: Bool {
-        supportMessage != nil || showsCounter
+        hasSupportMessage || showsCounter
     }
 
     private var hasTrailing: Bool {
         if isPassword { return !isPasswordToggleHide }
         return isClearable || iconTrailing != nil
+    }
+    
+    // Init
+    
+    public init(
+        text: Binding<String>,
+        title: String? = nil,
+        titleAttributed: AttributedString? = nil,
+        placeholder: String? = nil,
+        supportMessage: String? = nil,
+        supportMessageAttributed: AttributedString? = nil,
+        iconLeading: Image? = nil,
+        iconTrailing: Image? = nil,
+        counterMax: Int? = nil,
+        state: EDTSTextFieldState = .default,
+        style: EDTSTextFieldStyle = .init(),
+        isRequired: Bool = false,
+        isPassword: Bool = false,
+        isPasswordToggleHide: Bool = false,
+        isClearable: Bool = false,
+        isReadOnly: Bool = false,
+        isCounterHide: Bool = false,
+        isFocused: Binding<Bool>? = nil,
+        keyboardType: UIKeyboardType = .default,
+        submitLabel: SubmitLabel = .done,
+        onIconLeadingTap: (() -> Void)? = nil,
+        onIconTrailingTap: (() -> Void)? = nil,
+        onSubmit: (() -> Void)? = nil
+    ) {
+        self._text = text
+        self.title = title
+        self.titleAttributed = titleAttributed
+        self.placeholder = placeholder
+        self.supportMessage = supportMessage
+        self.supportMessageAttributed = supportMessageAttributed
+        self.iconLeading = iconLeading
+        self.iconTrailing = iconTrailing
+        self.state = state
+        self.isRequired = isRequired
+        self.isPassword = isPassword
+        self.isPasswordToggleHide = isPasswordToggleHide
+        self.isClearable = isClearable
+        self.isReadOnly = isReadOnly
+        self.counterMax = counterMax
+        self.isCounterHide = isCounterHide
+        self.keyboardType = keyboardType
+        self.submitLabel = submitLabel
+        self.style = style
+        self.isFocused = isFocused
+        self.onIconLeadingTap = onIconLeadingTap
+        self.onIconTrailingTap = onIconTrailingTap
+        self.onSubmit = onSubmit
     }
 
     // MARK: Body
@@ -322,13 +376,13 @@ public struct EDTSTextField: View {
                     Text(title ?? "")
                 }
             }
-            .font(style.titleFont)
+            .font(style.resolvedTitleFont)
             .foregroundColor(style.titleColor.value(for: effectiveState))
             .lineLimit(1)
 
             if isRequired {
                 Text("*")
-                    .font(style.titleFont)
+                    .font(style.resolvedTitleFont)
                     .foregroundColor(style.requiredTextColor)
             }
         }
@@ -352,7 +406,7 @@ public struct EDTSTextField: View {
                     TextField("", text: $text)
                 }
             }
-            .font(style.valueFont)
+            .font(style.resolvedValueFont)
             .foregroundColor(style.valueColor.value(for: effectiveState))
             .keyboardType(keyboardType)
             .submitLabel(submitLabel)
@@ -361,7 +415,7 @@ public struct EDTSTextField: View {
             .disabled(isInputDisabled)
             .accessibilityLabel(title ?? placeholder ?? "")
         }
-        .frame(height: 20)
+        .frame(minHeight: 20)
     }
 
     // MARK: Icons
@@ -420,7 +474,6 @@ public struct EDTSTextField: View {
         let wasFocused = internalFocus
         isPasswordVisible.toggle()
 
-        // The field is swapped between SecureField and TextField, which drops the focus
         if wasFocused {
             DispatchQueue.main.async { internalFocus = true }
         }
@@ -430,19 +483,25 @@ public struct EDTSTextField: View {
 
     private var supportRow: some View {
         HStack(alignment: .top, spacing: 8) {
-            if let supportMessage {
-                Text(supportMessage)
-                    .font(style.supportFont)
-                    .foregroundColor(style.supportTextColor.value(for: effectiveState))
-                    .lineLimit(3)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            if hasSupportMessage {
+                Group {
+                    if let supportMessageAttributed {
+                        Text(supportMessageAttributed)
+                    } else {
+                        Text(supportMessage ?? "")
+                    }
+                }
+                .font(style.resolvedSupportFont)
+                .foregroundColor(style.supportTextColor.value(for: effectiveState))
+                .lineLimit(3)
+                .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 Spacer(minLength: 0)
             }
 
             if showsCounter, let counterMax {
                 Text("\(text.count)/\(counterMax)")
-                    .font(style.counterFont)
+                    .font(style.resolvedCounterFont)
                     .foregroundColor(style.counterTextColor.value(for: effectiveState))
                     .fixedSize()
             }
@@ -493,13 +552,6 @@ private struct EDTSTextFieldPreviewHost: View {
                     title: "Bio",
                     placeholder: "Ceritakan tentang kamu",
                     counterMax: 50
-                )
-
-                EDTSTextField(
-                    text: $search,
-                    placeholder: "Cari",
-                    iconLeading: Image(systemName: "magnifyingglass"),
-                    isClearable: true
                 )
 
                 EDTSTextField(
