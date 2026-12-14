@@ -14,6 +14,8 @@ public nonisolated enum EDTSPlaceholderAnimationType: Equatable, Sendable {
     case appendPrefix
     case slideTopBottom
     case slideTopBottomPrefix
+    case rollTopBottom
+    case rollTopBottomPrefix
 }
 
 public nonisolated struct EDTSSearchFieldAnimation: Equatable, Sendable {
@@ -38,7 +40,10 @@ public nonisolated struct EDTSSearchFieldAnimation: Equatable, Sendable {
 public struct EDTSSearchFieldStyle {
     public var textColor: Color = .primary
     public var placeholderColor: Color = Color(uiColor: .placeholderText)
-    public var fontStyle: Font = EDTSFont.Klik.B3.Regular.font
+    public var fontStyle: Font?
+    public var fontName: String = EDTSFont.Klik.B3.Regular.fontName
+    public var fontWeight: FontWeight?
+    public var fontSize: CGFloat = EDTSFont.Klik.B3.Regular.fontSize
     public var bgColor: Color = EDTSColor.white
     public var bgActiveColor: Color = Color.clear
     public var borderWidth: CGFloat = 1
@@ -48,49 +53,72 @@ public struct EDTSSearchFieldStyle {
     public var iconTintColor: Color = EDTSColor.grey60
     public var btnClearColor: Color = EDTSColor.grey60
     public var btnClearSize: CGFloat = 20
+    public var contentSpacing: CGFloat = 8
     public var height: CGFloat = 36
     public var cornerRadius: CGFloat = 8
-    public var verticalPadding: CGFloat = 8
-    public var horizontalPadding: CGFloat = 8
+    public var paddingTop: CGFloat = 8
+    public var paddingLeading: CGFloat = 8
+    public var paddingTrailing: CGFloat = 8
+    public var paddingBottom: CGFloat = 8
 
     public init() {}
+
+    var resolvedFont: Font {
+        if let fontStyle { return fontStyle }
+
+        let custom = Font.custom(fontName, size: fontSize)
+        guard let fontWeight else { return custom }
+        return custom.weight(setupFontWeight(from: fontWeight.rawValue))
+    }
 }
 
 // MARK: - Search Field
 
 public struct EDTSSearchField: View {
 
+    // MARK: Variables
+    
     @Binding public var text: String
     public var placeholder: String
     public var placeholderAnimation: EDTSSearchFieldAnimation?
+    public var iconLeading: Image?
+    public var iconTrailing: Image?
     public var style: EDTSSearchFieldStyle
+    public var onIconLeadingTap: (() -> Void)?
     public var onSubmit: (() -> Void)?
 
     @FocusState private var isFocused: Bool
     @State private var revealedCount: Int = 0
+    @State private var rollCycle: Int = 0
 
     public init(
         text: Binding<String>,
         placeholder: String = "Search",
         placeholderAnimation: EDTSSearchFieldAnimation? = nil,
+        iconLeading: Image? = nil,
+        iconTrailing: Image? = nil,
         style: EDTSSearchFieldStyle = .init(),
+        onIconLeadingTap: (() -> Void)? = nil,
         onSubmit: (() -> Void)? = nil
     ) {
         self._text = text
         self.placeholder = placeholder
         self.placeholderAnimation = placeholderAnimation
+        self.iconLeading = iconLeading
+        self.iconTrailing = iconTrailing
         self.style = style
+        self.onIconLeadingTap = onIconLeadingTap
         self.onSubmit = onSubmit
     }
+    
+    // MARK: Body
 
     public var body: some View {
-        HStack(spacing: 8) {
-            Image("ic_search", bundle: .edtsDS)
-                .renderingMode(.template)
-                .resizable()
-                .scaledToFit()
-                .frame(width: style.iconSize, height: style.iconSize)
-                .foregroundColor(style.iconTintColor)
+        HStack(spacing: style.contentSpacing) {
+            iconView(iconLeading ?? Image("ic_search", bundle: .edtsDS),
+                     size: style.iconSize,
+                     color: style.iconTintColor,
+                     action: onIconLeadingTap)
 
             ZStack(alignment: .leading) {
                 placeholderView
@@ -98,7 +126,7 @@ public struct EDTSSearchField: View {
                     .accessibilityHidden(true)
 
                 TextField("", text: $text)
-                    .font(style.fontStyle)
+                    .font(style.resolvedFont)
                     .foregroundColor(style.textColor)
                     .focused($isFocused)
                     .submitLabel(.search)
@@ -108,21 +136,17 @@ public struct EDTSSearchField: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             if isFocused && !text.isEmpty {
-                Button {
-                    text = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: style.btnClearSize, height: style.btnClearSize)
-                        .foregroundColor(style.btnClearColor)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Clear text")
+                iconView(iconTrailing ?? Image(systemName: "xmark.circle.fill"),
+                         size: style.btnClearSize,
+                         color: style.btnClearColor,
+                         action: { text = "" })
+                    .accessibilityLabel("Clear text")
             }
         }
-        .padding(.horizontal, style.horizontalPadding)
-        .padding(.vertical, style.verticalPadding)
+        .padding(EdgeInsets(top: style.paddingTop,
+                            leading: style.paddingLeading,
+                            bottom: style.paddingBottom,
+                            trailing: style.paddingTrailing))
         .frame(minHeight: style.height)
         .background(
             RoundedRectangle(cornerRadius: style.cornerRadius)
@@ -142,11 +166,35 @@ public struct EDTSSearchField: View {
         }
     }
 
+    // MARK: Icons
+
+    @ViewBuilder
+    private func iconView(_ image: Image,
+                          size: CGFloat,
+                          color: Color,
+                          action: (() -> Void)?) -> some View {
+        let icon = image
+            .renderingMode(.template)
+            .resizable()
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .foregroundColor(color)
+
+        if let action {
+            Button(action: action) { icon }
+                .buttonStyle(.plain)
+        } else {
+            icon
+        }
+    }
+
     // MARK: Placeholder
 
     private var accessibilityPlaceholder: String {
         guard let animation = placeholderAnimation,
-              animation.type == .appendPrefix || animation.type == .slideTopBottomPrefix,
+              animation.type == .appendPrefix
+                || animation.type == .slideTopBottomPrefix
+                || animation.type == .rollTopBottomPrefix,
               !animation.prefix.isEmpty else { return placeholder }
         return animation.prefix + " " + placeholder
     }
@@ -158,7 +206,7 @@ public struct EDTSSearchField: View {
                 animatedPlaceholder(animation)
             } else {
                 Text(placeholder)
-                    .font(style.fontStyle)
+                    .font(style.resolvedFont)
                     .foregroundColor(style.placeholderColor)
                     .lineLimit(1)
             }
@@ -170,14 +218,14 @@ public struct EDTSSearchField: View {
         switch animation.type {
         case .append:
             Text(String(placeholder.prefix(revealedCount)))
-                .font(style.fontStyle)
+                .font(style.resolvedFont)
                 .foregroundColor(style.placeholderColor)
                 .lineLimit(1)
 
         case .appendPrefix:
             let lead = animation.prefix.isEmpty ? "" : animation.prefix + " "
             Text(lead + String(placeholder.prefix(revealedCount)) + animation.cursorSymbol)
-                .font(style.fontStyle)
+                .font(style.resolvedFont)
                 .foregroundColor(style.placeholderColor)
                 .lineLimit(1)
 
@@ -186,7 +234,7 @@ public struct EDTSSearchField: View {
                 ForEach(Array(placeholder.enumerated()), id: \.offset) { index, character in
                     let isRevealed = index < revealedCount
                     Text(String(character))
-                        .font(style.fontStyle)
+                        .font(style.resolvedFont)
                         .foregroundColor(style.placeholderColor)
                         .offset(y: isRevealed ? 0 : -8)
                         .opacity(isRevealed ? 1 : 0)
@@ -199,14 +247,14 @@ public struct EDTSSearchField: View {
             HStack(spacing: 0) {
                 if !animation.prefix.isEmpty {
                     Text(animation.prefix + " ")
-                        .font(style.fontStyle)
+                        .font(style.resolvedFont)
                         .foregroundColor(style.placeholderColor)
                 }
 
                 ForEach(Array(placeholder.enumerated()), id: \.offset) { index, character in
                     let isRevealed = index < revealedCount
                     Text(String(character))
-                        .font(style.fontStyle)
+                        .font(style.resolvedFont)
                         .foregroundColor(style.placeholderColor)
                         .offset(y: isRevealed ? 0 : -8)
                         .opacity(isRevealed ? 1 : 0)
@@ -214,7 +262,37 @@ public struct EDTSSearchField: View {
             }
             .lineLimit(1)
             .animation(.easeOut(duration: 0.2), value: revealedCount)
+
+        case .rollTopBottom:
+            rollingPlaceholder
+
+        case .rollTopBottomPrefix:
+            HStack(spacing: 0) {
+                if !animation.prefix.isEmpty {
+                    Text(animation.prefix + " ")
+                        .font(style.resolvedFont)
+                        .foregroundColor(style.placeholderColor)
+                        .lineLimit(1)
+                }
+
+                rollingPlaceholder
+            }
         }
+    }
+
+    private var rollingPlaceholder: some View {
+        ZStack(alignment: .leading) {
+            Text(placeholder)
+                .font(style.resolvedFont)
+                .foregroundColor(style.placeholderColor)
+                .lineLimit(1)
+                .id(rollCycle)
+                .transition(.asymmetric(
+                    insertion: .move(edge: .top).combined(with: .opacity),
+                    removal: .move(edge: .bottom).combined(with: .opacity)
+                ))
+        }
+        .clipped()
     }
 
     // MARK: Animation
@@ -223,6 +301,11 @@ public struct EDTSSearchField: View {
     private func runPlaceholderAnimation() async {
         guard let animation = placeholderAnimation, text.isEmpty else {
             revealedCount = placeholder.count
+            return
+        }
+
+        if animation.type == .rollTopBottom || animation.type == .rollTopBottomPrefix {
+            await runRollingAnimation(speed: animation.speed)
             return
         }
 
@@ -237,6 +320,21 @@ public struct EDTSSearchField: View {
             }
 
             try? await Task.sleep(nanoseconds: 2_000_000_000)
+        }
+    }
+
+    @MainActor
+    private func runRollingAnimation(speed: TimeInterval) async {
+        let duration = max(speed, 0.01) * 4
+
+        while !Task.isCancelled {
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            if Task.isCancelled { return }
+
+            withAnimation(.easeInOut(duration: duration)) {
+                rollCycle += 1
+            }
+            try? await Task.sleep(nanoseconds: UInt64(duration * 1_000_000_000))
         }
     }
 
@@ -256,10 +354,17 @@ private struct EDTSSearchFieldPreviewHost: View {
     @State private var prefix = ""
     @State private var slide = ""
     @State private var slidePrefix = ""
+    @State private var roll = ""
+    @State private var rollPrefix = ""
 
     var body: some View {
         VStack(spacing: 16) {
-            EDTSSearchField(text: $plain, placeholder: "Cari produk")
+            EDTSSearchField(
+                text: $plain,
+                placeholder: "Cari produk",
+                iconLeading: Image(systemName: "magnifyingglass"),
+                iconTrailing: Image(systemName: "xmark")
+            )
 
             EDTSSearchField(
                 text: $append,
@@ -284,6 +389,18 @@ private struct EDTSSearchFieldPreviewHost: View {
                 text: $slidePrefix,
                 placeholder: "voucher",
                 placeholderAnimation: .init(type: .slideTopBottomPrefix, speed: 0.08, prefix: "Cari")
+            )
+
+            EDTSSearchField(
+                text: $roll,
+                placeholder: "Cari produk",
+                placeholderAnimation: .init(type: .rollTopBottom)
+            )
+
+            EDTSSearchField(
+                text: $rollPrefix,
+                placeholder: "promo",
+                placeholderAnimation: .init(type: .rollTopBottomPrefix, prefix: "Cari")
             )
         }
         .padding()
