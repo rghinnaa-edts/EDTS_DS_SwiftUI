@@ -9,7 +9,7 @@ import SwiftUI
 
 // MARK: - Enum
 
-public enum EDTSCircularRingType {
+public enum EDTSRingFill {
     case solid(Color)
     case gradient(start: Color, end: Color, orientation: EDTSGradientOrientation = .horizontal)
     
@@ -165,7 +165,7 @@ public struct EDTSCircularLoading: View {
 
     // MARK: Resolved values
     
-    private var resolvedFill: EDTSCircularRingType {
+    private var resolvedFill: EDTSRingFill {
         edtsResolveFill(
             solid: trackFillTintColor, start: trackFillTintColorStart, end: trackFillTintColorEnd,
             orientation: trackFillColorOrientation,
@@ -173,7 +173,7 @@ public struct EDTSCircularLoading: View {
         )
     }
 
-    private var resolvedTrackFill: EDTSCircularRingType {
+    private var resolvedTrackFill: EDTSRingFill {
         edtsResolveFill(
             solid: trackTintColor, start: trackTintColorStart, end: trackTintColorEnd,
             orientation: trackColorOrientation,
@@ -317,7 +317,7 @@ public struct EDTSCircularLoading: View {
     }
 
     private func arc(
-        fill: EDTSCircularRingType,
+        fill: EDTSRingFill,
         radius: CGFloat,
         lineWidth: CGFloat,
         start: CGFloat,
@@ -368,7 +368,7 @@ public struct EDTSCircularLoading: View {
 
     // MARK: Setup and Styling
 
-    private func setupBgColor(_ fill: EDTSCircularRingType) -> some View {
+    private func setupBgColor(_ fill: EDTSRingFill) -> some View {
         Rectangle().fill(fill.shapeStyle)
     }
 

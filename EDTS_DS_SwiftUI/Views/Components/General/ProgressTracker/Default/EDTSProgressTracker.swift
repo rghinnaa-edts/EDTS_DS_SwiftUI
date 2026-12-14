@@ -8,7 +8,7 @@
 import SwiftUI
 import Combine
 
-public typealias EDTSTrackFill = EDTSCircularRingType
+public typealias EDTSTrackFill = EDTSRingFill
 public typealias EDTSTrackShadow = EDTSRingShadow
 
 // MARK: - View

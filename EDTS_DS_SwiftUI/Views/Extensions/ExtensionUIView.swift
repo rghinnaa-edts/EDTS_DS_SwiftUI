@@ -642,8 +642,8 @@ public struct CouponShape: Shape {
 //MARK: Setup Background
 public func edtsResolveFill(
     solid: Color?, start: Color?, end: Color?,
-    orientation: EDTSGradientOrientation?, fallback: EDTSCircularRingType
-) -> EDTSCircularRingType {
+    orientation: EDTSGradientOrientation?, fallback: EDTSRingFill
+) -> EDTSRingFill {
     if start != nil || end != nil {
         return .gradient(start: start ?? .clear, end: end ?? .clear, orientation: orientation ?? .horizontal)
     }
