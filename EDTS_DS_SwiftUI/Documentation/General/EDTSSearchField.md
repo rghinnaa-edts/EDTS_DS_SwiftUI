@@ -4,10 +4,11 @@ The `EDTSSearchField` component is a single-line search input — it shows a sea
 
 ## Features
 
-- Search icon, and a clear button that appears while the field is focused and has text
+- Search icon and clear button that can both be replaced with your own images. The clear button appears while the field is focused and has text
 - Border that changes color while the field is focused, with an optional active background
+- Six placeholder animations: typing, sliding, and rolling, each with an optional fixed prefix
 - `onSubmit` callback for the keyboard's search key
-- Colors, font, icon, and dimensions configurable through `EDTSSearchFieldStyle`
+- Colors, font (name, weight, and size), icons, and dimensions configurable through `EDTSSearchFieldStyle`
 
 ## Preview
 
@@ -18,6 +19,8 @@ The `EDTSSearchField` component is a single-line search input — it shows a sea
 | Append Prefix | ![Append Prefix](https://res.cloudinary.com/dr6cm6n5f/image/upload/h_80,c_scale/v1794902480/WhatsApp_GIF_2026-11-17_at_14.59.01_hmycvg.gif) |
 | Slide Top Bottom | ![Slide Top Bottom](https://res.cloudinary.com/dr6cm6n5f/image/upload/h_80,c_scale/v1794902442/WhatsApp_GIF_2026-11-17_at_15.00.03_tbydxk.gif) |
 | Slide Top Bottom Prefix | ![Slide Top Bottom Prefix](https://res.cloudinary.com/dr6cm6n5f/image/upload/h_80,c_scale/v1794902592/WhatsApp_GIF_2026-11-17_at_15.02.13_oefyue.gif) |
+| Roll | ![Roll](https://res.cloudinary.com/dr6cm6n5f/image/upload/h_80,c_scale/v1797319212/roll_textfield_oh6j9e.gif) |
+| Roll Prefix | ![Roll Prefix](https://res.cloudinary.com/dr6cm6n5f/image/upload/h_80,c_scale/v1797319212/roll_prefix_textfield_eodt0i.gif) | |
 
 ---
 
@@ -82,6 +85,24 @@ EDTSSearchField(text: $query, placeholder: "Cari produk")
     }
 ```
 
+### Custom Icons
+
+By default the field shows the design system's search icon on the left, and a filled "x" circle as the clear button. Pass an `Image` to replace either one.
+
+```swift
+EDTSSearchField(
+    text: $query,
+    placeholder: "Cari produk",
+    iconLeading: Image(systemName: "magnifyingglass"),
+    iconTrailing: Image(systemName: "xmark"),
+    onIconLeadingTap: { openScanner() }
+)
+```
+
+- Icons are tinted with the style colors, so the image's own colors are ignored: `iconTintColor` for the leading icon and `btnClearColor` for the clear button.
+- `iconTrailing` replaces the clear button's image. The button still empties the text and is still only shown while the field is focused and has text.
+- The leading icon is only tappable when you pass `onIconLeadingTap`.
+
 ### Animated Placeholder
 
 Pass a `placeholderAnimation` to animate the placeholder while the field is empty.
@@ -100,6 +121,8 @@ EDTSSearchField(
 | `.appendPrefix` | A `prefix` stays in place, and the placeholder after it is typed out with a cursor: "Cari pro\|" |
 | `.slideTopBottom` | Each letter slides in from the top, one after another |
 | `.slideTopBottomPrefix` | A `prefix` stays in place, and the letters of the placeholder after it slide in from the top |
+| `.rollTopBottom` | The whole placeholder rolls out downward and rolls back in from the top, again and again |
+| `.rollTopBottomPrefix` | A `prefix` stays in place, and the placeholder after it rolls out downward and back in from the top |
 
 Change the pace with `speed`:
 
@@ -107,9 +130,11 @@ Change the pace with `speed`:
 EDTSSearchFieldAnimation(type: .append, speed: 0.15)
 ```
 
+For the typing and sliding types, `speed` is the time between two letters. For the rolling types, one roll takes `speed` × 4 seconds.
+
 #### Fixed Prefix
 
-With `.appendPrefix` or `.slideTopBottomPrefix`, the word you pass as `prefix` always stays visible, and only the `placeholder` is animated after it. The prefix and the placeholder are separated by a space.
+With `.appendPrefix`, `.slideTopBottomPrefix`, or `.rollTopBottomPrefix`, the word you pass as `prefix` always stays visible, and only the `placeholder` is animated after it. The prefix and the placeholder are separated by a space.
 
 ```swift
 EDTSSearchField(
@@ -137,8 +162,19 @@ EDTSSearchField(
 )
 ```
 
+To roll the placeholder instead, use `.rollTopBottomPrefix`. Here "Cari" stays still and only "produk" rolls. It has no cursor.
+
+```swift
+EDTSSearchField(
+    text: $query,
+    placeholder: "produk",
+    placeholderAnimation: EDTSSearchFieldAnimation(type: .rollTopBottomPrefix, prefix: "Cari")
+)
+```
+
 - The animation runs only while the field is empty. It stops as soon as the user types, and starts over if they clear the field.
-- When the whole placeholder is shown, it holds for 2 seconds and then starts again.
+- With the typing and sliding types, when the whole placeholder is shown it holds for 2 seconds and then starts again.
+- With the rolling types, the placeholder rests for 2 seconds between rolls.
 
 ### Clearing from Code
 
@@ -168,6 +204,24 @@ EDTSSearchField(
 )
 ```
 
+### With Custom Font
+
+The text the user types and the placeholder share one font, so changing it changes both.
+
+```swift
+var style = EDTSSearchFieldStyle()
+
+// Change only what you need; the rest keeps its default
+style.fontWeight = .medium
+style.fontSize = 16
+
+// A whole Font takes priority over name, weight, and size
+style.fontStyle = .system(size: 18, weight: .medium)
+style.fontSize = 30 // ignored, because fontStyle is set
+
+EDTSSearchField(text: $query, placeholder: "Cari produk", style: style)
+```
+
 ---
 
 ## Public Interface
@@ -179,7 +233,10 @@ init(
     text: Binding<String>,
     placeholder: String = "Search",
     placeholderAnimation: EDTSSearchFieldAnimation? = nil,
+    iconLeading: Image? = nil,
+    iconTrailing: Image? = nil,
     style: EDTSSearchFieldStyle = .init(),
+    onIconLeadingTap: (() -> Void)? = nil,
     onSubmit: (() -> Void)? = nil
 )
 ```
@@ -187,9 +244,12 @@ init(
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `text` | `Binding<String>` | — (required) | The text in the field |
-| `placeholder` | `String` | `"Search"` | Hint shown while the field is empty. With `.appendPrefix` or `.slideTopBottomPrefix`, this is the animated part that follows `prefix`. It is also the field's accessibility label |
+| `placeholder` | `String` | `"Search"` | Hint shown while the field is empty. With a prefix type, this is the animated part that follows `prefix`. It is also the field's accessibility label |
 | `placeholderAnimation` | `EDTSSearchFieldAnimation?` | `nil` | Animates the placeholder while the field is empty. `nil` shows it as plain text |
+| `iconLeading` | `Image?` | `nil` | Icon before the text. `nil` shows the design system's search icon (`ic_search`) |
+| `iconTrailing` | `Image?` | `nil` | Image of the clear button. `nil` shows a filled "x" circle. The button still clears the text |
 | `style` | `EDTSSearchFieldStyle` | `.init()` | Colors, font, and dimensions |
+| `onIconLeadingTap` | `(() -> Void)?` | `nil` | Called when the leading icon is tapped. The icon is only tappable when this is set |
 | `onSubmit` | `(() -> Void)?` | `nil` | Called when the user taps the keyboard's search key |
 
 ---
@@ -207,10 +267,10 @@ init(
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `type` | `EDTSPlaceholderAnimationType` | — (required) | `.append`, `.appendPrefix`, `.slideTopBottom`, or `.slideTopBottomPrefix` |
-| `speed` | `TimeInterval` | `0.1` | Seconds between two letters. Values below `0.01` are treated as `0.01` |
+| `type` | `EDTSPlaceholderAnimationType` | — (required) | One of the six animation types listed below |
+| `speed` | `TimeInterval` | `0.1` | Typing and sliding types: seconds between two letters. Rolling types: one roll takes `speed` × 4 seconds. Values below `0.01` are treated as `0.01` |
 | `cursorSymbol` | `String` | `"\|"` | Symbol shown after the typed part. Only used by `.appendPrefix` |
-| `prefix` | `String` | `""` | Text that stays in place before the animated placeholder, separated from it by a space. Only used by `.appendPrefix` and `.slideTopBottomPrefix` |
+| `prefix` | `String` | `""` | Text that stays in place before the animated placeholder, separated from it by a space. Only used by `.appendPrefix`, `.slideTopBottomPrefix`, and `.rollTopBottomPrefix` |
 
 ---
 
@@ -226,28 +286,41 @@ init(
 | `bgActiveColor` | `Color` | `Color.clear` | Background of the field while it is focused |
 | `borderColor` | `Color` | `EDTSColor.grey30` | Border color |
 | `borderActiveColor` | `Color` | `EDTSColor.blue10` | Border color while the field is focused |
-| `iconTintColor` | `Color` | `EDTSColor.grey60` | Tint of the search icon |
-| `btnClearColor` | `Color` | `EDTSColor.grey60` | Color of the clear button |
+| `iconTintColor` | `Color` | `EDTSColor.grey60` | Tint of the leading icon |
+| `btnClearColor` | `Color` | `EDTSColor.grey60` | Tint of the clear button |
 
 #### Font
 
+The text the user types and the placeholder use the same font. The font is chosen in this order:
+
+1. `fontStyle`, when it is set
+2. Otherwise, a custom font built from `fontName` and `fontSize`, with `fontWeight` applied when set
+
+`FontWeight` is one of `.ultralight`, `.thin`, `.light`, `.regular`, `.medium`, `.semibold`, `.bold`, `.heavy`, or `.black`. A weight may have no visible effect if the font family doesn't include it; in that case, set `fontName` to the font for that weight.
+
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `fontStyle` | `Font` | `EDTSFont.Klik.B3.Regular.font` | Font of the text and the placeholder |
+| `fontStyle` | `Font?` | `nil` | A whole font. When set, the three properties below are ignored |
+| `fontName` | `String` | `EDTSFont.Klik.B3.Regular.fontName` | Font name |
+| `fontWeight` | `FontWeight?` | `nil` | Weight applied to the font. `nil` keeps the weight of the font name |
+| `fontSize` | `CGFloat` | `EDTSFont.Klik.B3.Regular.fontSize` | Font size |
 
 #### Dimensions
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `borderWidth` | `CGFloat` | `1` | Border thickness |
-| `iconSize` | `CGFloat` | `24` | Width and height of the search icon |
+| `iconSize` | `CGFloat` | `24` | Width and height of the leading icon |
 | `btnClearSize` | `CGFloat` | `20` | Width and height of the clear button |
+| `contentSpacing` | `CGFloat` | `8` | Space between the leading icon, the text, and the clear button |
 | `height` | `CGFloat` | `36` | Minimum height of the field |
 | `cornerRadius` | `CGFloat` | `8` | Corner radius of the field |
-| `verticalPadding` | `CGFloat` | `8` | Space above and below the content, inside the border |
-| `horizontalPadding` | `CGFloat` | `8` | Space between the border and the icon, and between the clear button and the border |
+| `paddingTop` | `CGFloat` | `8` | Space between the border and the content, at the top |
+| `paddingBottom` | `CGFloat` | `8` | Space between the border and the content, at the bottom |
+| `paddingLeading` | `CGFloat` | `8` | Space between the border and the content, at the start |
+| `paddingTrailing` | `CGFloat` | `8` | Space between the border and the content, at the end |
 
-The field is as tall as its content plus `verticalPadding` on both sides, but never shorter than `height`. With the defaults that is 40pt (24pt icon plus 8pt above and below). Set `verticalPadding` to `6` to get 36pt.
+The field is as tall as its content plus `paddingTop` and `paddingBottom`, but never shorter than `height`. With the defaults that is 40pt (24pt icon plus 8pt above and below). Set `paddingTop` and `paddingBottom` to `6` to get 36pt.
 
 ---
 
@@ -259,6 +332,8 @@ The field is as tall as its content plus `verticalPadding` on both sides, but ne
 | `.appendPrefix` | Like `.append`, but `prefix` stays in place before the typed part, and `cursorSymbol` follows it |
 | `.slideTopBottom` | Each letter slides in from the top |
 | `.slideTopBottomPrefix` | Like `.slideTopBottom`, but `prefix` stays in place before the sliding letters |
+| `.rollTopBottom` | The whole placeholder rolls out downward and back in from the top, repeatedly |
+| `.rollTopBottomPrefix` | Like `.rollTopBottom`, but `prefix` stays in place before the rolling placeholder |
 
 ---
 
@@ -272,22 +347,25 @@ The field is as tall as its content plus `verticalPadding` on both sides, but ne
 | Field is empty | The placeholder is shown, animated if `placeholderAnimation` is set |
 | User types | The placeholder and its animation stop |
 | User clears the field | The placeholder comes back and its animation starts over |
+| Leading icon is tapped | `onIconLeadingTap` is called, if set. Without it the icon is not tappable |
 | User taps the keyboard's search key | `onSubmit` is called |
-| `placeholder` or `placeholderAnimation` changes | The animation restarts from the first letter |
+| `placeholder` or `placeholderAnimation` changes | The animation restarts from the beginning |
 
-The placeholder is the field's accessibility label (with `.appendPrefix` or `.slideTopBottomPrefix` the `prefix` is read first), and the clear button is announced as "Clear text".
+The placeholder is the field's accessibility label (with `.appendPrefix`, `.slideTopBottomPrefix`, or `.rollTopBottomPrefix` the `prefix` is read first), and the clear button is announced as "Clear text".
 
 ---
 
 ## Animation Behavior
 
-These animations are fixed and can't be configured, apart from the letter speed.
+These animations are fixed and can't be configured, apart from the speed.
 
 | Phase | Trigger | Animation | Duration | Notes |
 |---|---|---|---|---|
-| Letter reveal | The field is empty and `placeholderAnimation` is set | Step by step | `speed` per letter | Each letter is added after `speed` seconds. With `.appendPrefix` or `.slideTopBottomPrefix`, the `prefix` stays and only the letters after it are added |
+| Letter reveal | The field is empty and the type is `.append`, `.appendPrefix`, `.slideTopBottom`, or `.slideTopBottomPrefix` | Step by step | `speed` per letter | Each letter is added after `speed` seconds. With a prefix type, the `prefix` stays and only the letters after it are added |
 | Hold | All letters are shown | — | 2s | The full placeholder stays before the animation starts over |
 | Letter slide | `.slideTopBottom` or `.slideTopBottomPrefix` reveals a letter | Ease out | 0.2s | The letter moves 8pt down into place while fading in |
+| Roll | The field is empty and the type is `.rollTopBottom` or `.rollTopBottomPrefix` | Ease in-out | `speed` × 4 (0.4s by default) | The placeholder moves out downward while fading, and the same text moves in from the top while fading. With `.rollTopBottomPrefix` the `prefix` stays still |
+| Rest | Between two rolls | — | 2s | The placeholder stays still before the next roll |
 
 ---
 

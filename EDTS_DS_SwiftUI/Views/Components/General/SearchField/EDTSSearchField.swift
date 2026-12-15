@@ -43,23 +43,23 @@ public struct EDTSSearchFieldStyle {
     public var fontStyle: Font?
     public var fontName: String = EDTSFont.Klik.B3.Regular.fontName
     public var fontWeight: FontWeight?
-    public var fontSize: CGFloat = EDTSFont.Klik.B3.Regular.fontSize
+    public var fontSize: Double = EDTSFont.Klik.B3.Regular.fontSize
     public var bgColor: Color = EDTSColor.white
     public var bgActiveColor: Color = Color.clear
-    public var borderWidth: CGFloat = 1
+    public var borderWidth: Double = 1
     public var borderColor: Color = EDTSColor.grey30
     public var borderActiveColor: Color = EDTSColor.blue10
-    public var iconSize: CGFloat = 24
+    public var iconSize: Double = 24
     public var iconTintColor: Color = EDTSColor.grey60
     public var btnClearColor: Color = EDTSColor.grey60
-    public var btnClearSize: CGFloat = 20
-    public var contentSpacing: CGFloat = 8
-    public var height: CGFloat = 36
-    public var cornerRadius: CGFloat = 8
-    public var paddingTop: CGFloat = 8
-    public var paddingLeading: CGFloat = 8
-    public var paddingTrailing: CGFloat = 8
-    public var paddingBottom: CGFloat = 8
+    public var btnClearSize: Double = 20
+    public var contentSpacing: Double = 8
+    public var height: Double = 36
+    public var cornerRadius: Double = 8
+    public var paddingTop: Double = 8
+    public var paddingLeading: Double = 8
+    public var paddingTrailing: Double = 8
+    public var paddingBottom: Double = 8
 
     public init() {}
 
@@ -170,7 +170,7 @@ public struct EDTSSearchField: View {
 
     @ViewBuilder
     private func iconView(_ image: Image,
-                          size: CGFloat,
+                          size: Double,
                           color: Color,
                           action: (() -> Void)?) -> some View {
         let icon = image
@@ -310,7 +310,8 @@ public struct EDTSSearchField: View {
         }
 
         let total = placeholder.count
-        let stepNanoseconds = UInt64(max(animation.speed, 0.01) * 1_000_000_000)
+        let stepSeconds: Double = max(animation.speed, 0.01)
+        let stepNanoseconds: UInt64 = UInt64(stepSeconds * 1_000_000_000)
 
         while !Task.isCancelled {
             for index in 0...total {
@@ -325,7 +326,8 @@ public struct EDTSSearchField: View {
 
     @MainActor
     private func runRollingAnimation(speed: TimeInterval) async {
-        let duration = max(speed, 0.01) * 4
+        let duration: Double = max(speed, 0.01) * 4
+        let durationNanoseconds: UInt64 = UInt64(duration * 1_000_000_000)
 
         while !Task.isCancelled {
             try? await Task.sleep(nanoseconds: 2_000_000_000)
@@ -334,7 +336,7 @@ public struct EDTSSearchField: View {
             withAnimation(.easeInOut(duration: duration)) {
                 rollCycle += 1
             }
-            try? await Task.sleep(nanoseconds: UInt64(duration * 1_000_000_000))
+            try? await Task.sleep(nanoseconds: durationNanoseconds)
         }
     }
 
