@@ -66,7 +66,7 @@ public struct EDTSTextFieldStyle {
         error: EDTSColor.errorWeak,
         disabled: EDTSColor.grey20
     )
-    public var borderWidth = EDTSTextFieldStateValue<CGFloat>(1)
+    public var borderWidth = EDTSTextFieldStateValue<Double>(1)
     public var borderColor = EDTSTextFieldStateValue<Color>(
         default: EDTSColor.grey30,
         focus: EDTSColor.blue30,
@@ -95,34 +95,33 @@ public struct EDTSTextFieldStyle {
     public var titleFontStyle: Font?
     public var titleFontName: String = EDTSFont.Klik.H3.fontName
     public var titleFontWeight: FontWeight?
-    public var titleFontSize: CGFloat = EDTSFont.Klik.H3.fontSize
+    public var titleFontSize: Double = EDTSFont.Klik.H3.fontSize
 
+    // Value font (also used by the placeholder)
     public var valueFontStyle: Font?
     public var valueFontName: String = EDTSFont.Klik.B2.Regular.fontName
     public var valueFontWeight: FontWeight?
-    public var valueFontSize: CGFloat = EDTSFont.Klik.B2.Regular.fontSize
-
-    public var placeholderFont: Font = EDTSFont.Klik.B2.Regular.font
+    public var valueFontSize: Double = EDTSFont.Klik.B2.Regular.fontSize
 
     public var supportFontStyle: Font?
     public var supportFontName: String = EDTSFont.Klik.B4.Regular.fontName
     public var supportFontWeight: FontWeight?
-    public var supportFontSize: CGFloat = EDTSFont.Klik.B4.Regular.fontSize
+    public var supportFontSize: Double = EDTSFont.Klik.B4.Regular.fontSize
 
     public var counterFontStyle: Font?
     public var counterFontName: String = EDTSFont.Klik.B4.Regular.fontName
     public var counterFontWeight: FontWeight?
-    public var counterFontSize: CGFloat = EDTSFont.Klik.B4.Regular.fontSize
+    public var counterFontSize: Double = EDTSFont.Klik.B4.Regular.fontSize
 
-    public var cornerRadius: CGFloat = 4
-    public var paddingTop: CGFloat = 12
-    public var paddingBottom: CGFloat = 12
-    public var paddingLeading: CGFloat = 12
-    public var paddingTrailing: CGFloat = 12
-    public var iconSize: CGFloat = 24
-    public var iconSpacing: CGFloat = 8
-    public var labelSpacing: CGFloat = 8
-    public var supportSpacing: CGFloat = 4
+    public var cornerRadius: Double = 4
+    public var paddingTop: Double = 12
+    public var paddingBottom: Double = 12
+    public var paddingLeading: Double = 12
+    public var paddingTrailing: Double = 12
+    public var iconSize: Double = 24
+    public var iconSpacing: Double = 8
+    public var labelSpacing: Double = 8
+    public var supportSpacing: Double = 4
 
     public init() {}
 
@@ -144,7 +143,7 @@ public struct EDTSTextFieldStyle {
         resolveFont(counterFontStyle, name: counterFontName, weight: counterFontWeight, size: counterFontSize)
     }
 
-    private func resolveFont(_ font: Font?, name: String, weight: FontWeight?, size: CGFloat) -> Font {
+    private func resolveFont(_ font: Font?, name: String, weight: FontWeight?, size: Double) -> Font {
         if let font { return font }
 
         let custom = Font.custom(name, size: size)
@@ -153,10 +152,10 @@ public struct EDTSTextFieldStyle {
     }
 }
 
-// MARK: - Icon press style
+// MARK: Icon press style
 
 private struct EDTSTextFieldIconButtonStyle: ButtonStyle {
-    let size: CGFloat
+    let size: Double
     let color: Color
 
     func makeBody(configuration: Configuration) -> some View {
@@ -392,7 +391,7 @@ public struct EDTSTextField: View {
         ZStack(alignment: .leading) {
             if text.isEmpty, let placeholder, !placeholder.isEmpty {
                 Text(placeholder)
-                    .font(style.placeholderFont)
+                    .font(style.resolvedValueFont)
                     .foregroundColor(style.placeholderColor.value(for: effectiveState))
                     .lineLimit(1)
                     .allowsHitTesting(false)
@@ -454,7 +453,7 @@ public struct EDTSTextField: View {
                           accessibilityLabel: String? = nil,
                           action: (() -> Void)?) -> some View {
         let icon = image
-            .renderingMode(.template)
+            .renderingMode(.temaate)
             .resizable()
             .scaledToFit()
             .frame(width: style.iconSize, height: style.iconSize)
