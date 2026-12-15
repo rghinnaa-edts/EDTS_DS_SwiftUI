@@ -6,11 +6,10 @@ The `EDTSTextField` component is a form input with a title above the value insid
 
 - Four states — `default`, `focus`, `error`, and `disabled` — each with its own colors, and a border and background that fade between them
 - Title with an optional required marker (`*`), and an `AttributedString` title for rich text
-- Password mode with a show/hide button, and a clear button that appears when there is text
+- [ ] Password mode with a show/hide button, and a clear button that appears when there is text
+- Placeholder that always matches the value font (name, weight, and size)
 
 ## Preview
-
-![Text Field Preview](https://res.cloudinary.com/dr6cm6n5f/image/upload/c_scale,h_100/v1779176347/WhatsApp_GIF_2026-05-19_at_14.35.04_x3phsr.gif)
 
 | State             | Preview                 |
 |-------------------|-------------------------|
@@ -246,7 +245,7 @@ EDTSTextField(text: $name, title: "Nama", style: style)
 
 ### With Custom Fonts
 
-The title, value, support message, and counter each have four font properties: `FontStyle`, `FontName`, `FontWeight`, and `FontSize`.
+The title, value, support message, and counter each have four font properties: `FontStyle`, `FontName`, `FontWeight`, and `FontSize`. The placeholder has no font properties of its own: it uses the value font, so changing the value font changes both.
 
 ```swift
 var style = EDTSTextFieldStyle()
@@ -265,6 +264,7 @@ style.supportFontStyle = EDTSFont.Klik.B2.Regular.font
 EDTSTextField(
     text: $name,
     title: "Nama",
+    placeholder: "Masukkan nama", // shown in the value font above
     supportMessage: "Sesuai KTP",
     style: style
 )
@@ -311,7 +311,7 @@ init(
 | `text` | `Binding<String>` | — (required) | The text in the field |
 | `title` | `String?` | `nil` | Title shown above the value, inside the box. Limited to one line |
 | `titleAttributed` | `AttributedString?` | `nil` | When set, shown instead of `title` |
-| `placeholder` | `String?` | `nil` | Hint shown while the field is empty |
+| `placeholder` | `String?` | `nil` | Hint shown while the field is empty. Uses the value font |
 | `supportMessage` | `String?` | `nil` | Text below the field, up to 3 lines. Use it for hints and error messages |
 | `supportMessageAttributed` | `AttributedString?` | `nil` | When set, shown instead of `supportMessage` |
 | `iconLeading` | `Image?` | `nil` | Icon before the text |
@@ -382,7 +382,7 @@ Each of these is an `EDTSTextFieldStateValue`.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `titleColor` | `Color` | `grey60` in every state | Title color |
-| `placeholderColor` | `Color` | `grey50` in every state | Placeholder color |
+| `placeholderColor` | `Color` | `grey50` in every state | Placeholder color. The placeholder font comes from the value font |
 | `valueColor` | `Color` | `grey80`; `grey60` when disabled | Color of the text the user types |
 | `iconLeadingTintColor` | `Color` | `grey60` in every state | Tint of the leading icon |
 | `iconTrailingTintColor` | `Color` | `grey60` in every state | Tint of the trailing icon |
@@ -421,7 +421,9 @@ For the title, value, support message, and counter, the font is chosen in this o
 | `titleFontWeight` | `FontWeight?` | `nil` | Weight applied to the font. `nil` keeps the weight of the font name |
 | `titleFontSize` | `CGFloat` | `EDTSFont.Klik.H3.fontSize` | Font size |
 
-##### Text the user types
+##### Text the user types, and the placeholder
+
+The placeholder uses these same properties, so it always matches the typed text in font name, weight, and size. Only its color is separate (`placeholderColor`).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
@@ -448,12 +450,6 @@ For the title, value, support message, and counter, the font is chosen in this o
 | `counterFontWeight` | `FontWeight?` | `nil` | Weight applied to the font. `nil` keeps the weight of the font name |
 | `counterFontSize` | `CGFloat` | `EDTSFont.Klik.B4.Regular.fontSize` | Font size |
 
-##### Placeholder
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `placeholderFont` | `Font` | `EDTSFont.Klik.B2.Regular.font` | Placeholder. It doesn't follow the value font, so change both to keep them matching |
-
 #### Dimensions
 
 | Parameter | Type | Default | Description |
@@ -479,7 +475,7 @@ The value line is at least 20pt tall, and grows to fit a larger value font.
 | User taps anywhere on the field | The text field is focused and the keyboard opens. Nothing happens when the field is disabled or read-only |
 | `state` is `.default` and the field is focused | The field shows the focus colors |
 | `state` is `.error` and the field is focused | The error colors stay. The error state is only cleared by your code |
-| Field is empty | The placeholder is shown |
+| Field is empty | The placeholder is shown, in the value font and the placeholder color |
 | `counterMax` is set and the text gets longer | The text is cut to `counterMax` characters, and the counter shows `count/counterMax` |
 | `isClearable` and the field has text | The clear icon is shown. Tapping it empties `text` |
 | `isPassword` and the eye icon is tapped | The text switches between hidden and visible. A focused field stays focused |

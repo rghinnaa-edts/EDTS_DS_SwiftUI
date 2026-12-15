@@ -453,7 +453,7 @@ public struct EDTSTextField: View {
                           accessibilityLabel: String? = nil,
                           action: (() -> Void)?) -> some View {
         let icon = image
-            .renderingMode(.temaate)
+            .renderingMode(.template)
             .resizable()
             .scaledToFit()
             .frame(width: style.iconSize, height: style.iconSize)
