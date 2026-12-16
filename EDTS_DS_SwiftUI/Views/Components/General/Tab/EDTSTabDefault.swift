@@ -13,18 +13,16 @@ private struct EDTSTabNamespaceKey: EnvironmentKey {
     static let defaultValue: Namespace.ID? = nil
 }
 
-private extension EnvironmentValues {
-    var edtsTabNamespace: Namespace.ID? {
-        get { self[EDTSTabNamespaceKey.self] }
-        set { self[EDTSTabNamespaceKey.self] = newValue }
-    }
-}
-
 // MARK: - Model
 
 public protocol EDTSTabDefaultModelProtocol {
     var id: String { get }
     var title: String { get }
+    var titleAttributed: AttributedString? { get }
+}
+
+public extension EDTSTabDefaultModelProtocol {
+    var titleAttributed: AttributedString? { nil }
 }
 
 // MARK: - Style
@@ -35,29 +33,42 @@ public struct EDTSTabDefaultStyle {
     public var textActiveColor: Color = EDTSColor.blue50
     public var cellBackgroundColor: Color = .clear
     public var backgroundColor: Color = EDTSColor.white
-    public var paddingTop: CGFloat = 8
-    public var paddingBottom: CGFloat = 6
-    public var indicatorHeight: CGFloat = 2
-    public var indicatorCornerRadius: CGFloat = 2
-    public var font: Font = EDTSFont.Klik.B3.Regular.font
+    public var paddingTop: Double = 8
+    public var paddingBottom: Double = 6
+    public var paddingLeading: Double = 0
+    public var paddingTrailing: Double = 0
+    public var indicatorHeight: Double = 2
+    public var indicatorCornerRadius: Double = 2
+    public var titleFontStyle: Font?
+    public var titleFontName: String = EDTSFont.Klik.B3.Regular.fontName
+    public var titleFontWeight: FontWeight?
+    public var titleFontSize: Double = EDTSFont.Klik.B3.Regular.fontSize
 
     public init() {}
+
+    var resolvedTitleFont: Font {
+        if let titleFontStyle { return titleFontStyle }
+
+        let custom = Font.custom(titleFontName, size: titleFontSize)
+        guard let titleFontWeight else { return custom }
+        return custom.weight(setupFontWeight(from: titleFontWeight.rawValue))
+    }
 }
 
 // MARK: - Layout
 
 public struct EDTSTabDefaultLayout {
-    public var top: CGFloat = 0
-    public var leading: CGFloat = 16
-    public var bottom: CGFloat = 0
-    public var trailing: CGFloat = 16
-    public var itemSpacing: CGFloat = 12
+    public var top: Double = 0
+    public var leading: Double = 16
+    public var bottom: Double = 0
+    public var trailing: Double = 16
+    public var itemSpacing: Double = 12
 
-    public init(top: CGFloat = 0,
-                leading: CGFloat = 16,
-                bottom: CGFloat = 0,
-                trailing: CGFloat = 16,
-                itemSpacing: CGFloat = 12) {
+    public init(top: Double = 0,
+                leading: Double = 16,
+                bottom: Double = 0,
+                trailing: Double = 16,
+                itemSpacing: Double = 12) {
         self.top = top
         self.leading = leading
         self.bottom = bottom
@@ -67,19 +78,19 @@ public struct EDTSTabDefaultLayout {
 }
 
 public struct EDTSTabDefaultSizing {
-    public var width: CGFloat = 0
-    public var height: CGFloat = 0
+    public var width: Double = 0
+    public var height: Double = 0
     public var useDynamicWidth: Bool = false
-    public var minWidth: CGFloat = 60
-    public var maxWidth: CGFloat = 200
-    public var horizontalPadding: CGFloat = 16
+    public var minWidth: Double = 60
+    public var maxWidth: Double = 200
+    public var horizontalPadding: Double = 16
 
-    public init(width: CGFloat = 0,
-                height: CGFloat = 0,
+    public init(width: Double = 0,
+                height: Double = 0,
                 useDynamicWidth: Bool = false,
-                minWidth: CGFloat = 60,
-                maxWidth: CGFloat = 200,
-                horizontalPadding: CGFloat = 16) {
+                minWidth: Double = 60,
+                maxWidth: Double = 200,
+                horizontalPadding: Double = 16) {
         self.width = width
         self.height = height
         self.useDynamicWidth = useDynamicWidth
@@ -92,25 +103,41 @@ public struct EDTSTabDefaultSizing {
 // MARK: - Default Cell
 
 public struct EDTSTabDefaultCellView: View {
+    
+    // MARK: Public Variable
+    
     public let title: String
+    public let titleAttributed: AttributedString?
     public let isSelected: Bool
     public var style: EDTSTabDefaultStyle
 
     @Environment(\.edtsTabNamespace) private var namespace
 
-    public init(title: String, isSelected: Bool, style: EDTSTabDefaultStyle = .init()) {
+    public init(title: String,
+                titleAttributed: AttributedString? = nil,
+                isSelected: Bool,
+                style: EDTSTabDefaultStyle = .init()) {
         self.title = title
+        self.titleAttributed = titleAttributed
         self.isSelected = isSelected
         self.style = style
     }
 
     public var body: some View {
         VStack(spacing: style.paddingBottom) {
-            Text(title)
-                .font(style.font)
+            Group {
+                if title.isEmpty, let titleAttributed {
+                    Text(titleAttributed)
+                } else {
+                    Text(title)
+                }
+            }
+                .font(style.resolvedTitleFont)
                 .foregroundColor(isSelected ? style.textActiveColor : style.textColor)
                 .lineLimit(1)
                 .padding(.top, style.paddingTop)
+                .padding(.leading, style.paddingLeading)
+                .padding(.trailing, style.paddingTrailing)
                 .animation(.easeInOut(duration: 0.3), value: isSelected)
 
             ZStack {
@@ -124,6 +151,8 @@ public struct EDTSTabDefaultCellView: View {
         }
         .background(style.cellBackgroundColor)
     }
+    
+    // MARK: Private Variable
 
     @ViewBuilder
     private var indicator: some View {
@@ -141,6 +170,8 @@ public struct EDTSTabDefaultCellView: View {
 // MARK: - Tab View
 
 public struct EDTSTabDefaultView<Item: EDTSTabDefaultModelProtocol, Cell: View>: View {
+    
+    // MARK: Public Variable
 
     public var data: [Item]
     @Binding public var selectedId: String?
@@ -152,7 +183,25 @@ public struct EDTSTabDefaultView<Item: EDTSTabDefaultModelProtocol, Cell: View>:
     public var skeletonItemTotal: Int
     public var onSelect: ((_ index: Int, _ id: String) -> Void)?
 
+    // MARK: Private Variable
+    
     private let cell: (Item, Bool) -> Cell
+    
+    private var fixedWidth: Double? {
+        (!sizing.useDynamicWidth && sizing.width > 0) ? sizing.width : nil
+    }
+
+    private var fixedHeight: Double? {
+        sizing.height > 0 ? sizing.height : nil
+    }
+
+    private var dynamicMinWidth: Double? {
+        sizing.useDynamicWidth ? sizing.minWidth : nil
+    }
+
+    private var dynamicMaxWidth: Double? {
+        sizing.useDynamicWidth ? sizing.maxWidth : nil
+    }
 
     @Namespace private var indicatorNamespace
 
@@ -194,7 +243,7 @@ public struct EDTSTabDefaultView<Item: EDTSTabDefaultModelProtocol, Cell: View>:
         .background(backgroundColor)
         .animation(.easeOut(duration: 0.2), value: isSkeleton)
         .onAppear(perform: selectDefaultTabIfNeeded)
-        .onChange(of: data.map(\.id)) { _ in selectDefaultTabIfNeeded() }
+        .edtsOnChange(of: data.map(\.id)) { _ in selectDefaultTabIfNeeded() }
     }
 
     // MARK: Tabs
@@ -207,10 +256,8 @@ public struct EDTSTabDefaultView<Item: EDTSTabDefaultModelProtocol, Cell: View>:
                         let isSelected = item.id == selectedId
 
                         cell(item, isSelected)
-                            .frame(width: fixedWidth,
-                                   height: fixedHeight)
-                            .frame(minWidth: dynamicMinWidth,
-                                   maxWidth: dynamicMaxWidth)
+                            .edtsFrame(width: fixedWidth, height: fixedHeight)
+                            .edtsFrame(minWidth: dynamicMinWidth, maxWidth: dynamicMaxWidth)
                             .contentShape(Rectangle())
                             .onTapGesture { select(index: index, notify: true) }
                             .id(item.id)
@@ -223,29 +270,13 @@ public struct EDTSTabDefaultView<Item: EDTSTabDefaultModelProtocol, Cell: View>:
                 .environment(\.edtsTabNamespace, indicatorNamespace)
             }
             .edtsScrollDisabled(!isScrollable)
-            .onChange(of: selectedId) { id in
+            .edtsOnChange(of: selectedId) { id in
                 guard let id else { return }
                 withAnimation(.easeInOut(duration: 0.3)) {
                     proxy.scrollTo(id, anchor: .center)
                 }
             }
         }
-    }
-
-    private var fixedWidth: CGFloat? {
-        (!sizing.useDynamicWidth && sizing.width > 0) ? sizing.width : nil
-    }
-
-    private var fixedHeight: CGFloat? {
-        sizing.height > 0 ? sizing.height : nil
-    }
-
-    private var dynamicMinWidth: CGFloat? {
-        sizing.useDynamicWidth ? sizing.minWidth : nil
-    }
-
-    private var dynamicMaxWidth: CGFloat? {
-        sizing.useDynamicWidth ? sizing.maxWidth : nil
     }
 
     // MARK: Skeleton
@@ -311,8 +342,30 @@ public extension EDTSTabDefaultView where Cell == EDTSTabDefaultCellView {
             skeletonItemTotal: skeletonItemTotal,
             onSelect: onSelect
         ) { item, isSelected in
-            EDTSTabDefaultCellView(title: item.title, isSelected: isSelected, style: style)
+            EDTSTabDefaultCellView(title: item.title,
+                                   titleAttributed: item.titleAttributed,
+                                   isSelected: isSelected,
+                                   style: style)
         }
+    }
+}
+
+private extension View {
+    func edtsFrame(width: Double?, height: Double?) -> some View {
+        frame(width: width.map { CGFloat($0) },
+              height: height.map { CGFloat($0) })
+    }
+
+    func edtsFrame(minWidth: Double?, maxWidth: Double?) -> some View {
+        frame(minWidth: minWidth.map { CGFloat($0) },
+              maxWidth: maxWidth.map { CGFloat($0) })
+    }
+}
+
+private extension EnvironmentValues {
+    var edtsTabNamespace: Namespace.ID? {
+        get { self[EDTSTabNamespaceKey.self] }
+        set { self[EDTSTabNamespaceKey.self] = newValue }
     }
 }
 

@@ -1,13 +1,14 @@
 # EDTSTabQuadRound
 
-The `EDTSTabQuadRound` component is a folder-style tab bar — the selected tab is raised, white, and rounded on top, and its neighbors curve inward at the bottom so the selected tab looks like it flows into the content below. Each tab can show a badge counter.
+The `EDTSTabQuadRound` component is a folder-style tab bar — the selected tab and its neighbors curve inward at the bottom so the selected tab looks like it flows into the content below.
 
 ## Features
 
 - Binding-driven selection with `selectedId`, so the parent screen always knows the active tab
 - Raised selected tab with a soft shadow, and inward-curved neighbors for the "quad round" look
+- Smooth selection animation: tabs resize, corners go from square to round (and back), and shadows fade, with no sudden switch
 - Optional numeric badge on every tab, hidden automatically when the count is `0`
-- Colors, fonts, and dimensions configurable through `EDTSTabQuadRoundStyle`
+- Colors, fonts (name, weight, and size), dimensions, and animation duration configurable through `EDTSTabQuadRoundStyle`
 
 ---
 
@@ -58,9 +59,6 @@ struct ContentView: View {
 }
 ```
 
-- You don't need to set `selectedId` yourself. When it is `nil`, or holds an id that isn't in `data`, the first tab is selected automatically.
-- `onSelect` is called on every tap, including a tap on the tab that is already selected.
-
 ### Showing the Selected Content
 
 Switch your content on `selectedId`.
@@ -77,8 +75,6 @@ VStack(spacing: 0) {
 }
 ```
 
-The selected tab is white (`backgroundActiveColor`), so give the content below it the same color for the tab to blend into it.
-
 ### Badges
 
 A tab shows a badge when its `badge` is greater than `0`. Update the model to change or remove it.
@@ -89,6 +85,22 @@ EDTSTabQuadRoundModel(id: "all", title: "Semua", badge: 0)     // no badge
 ```
 
 The badge grows with its number, so larger counts get a wider capsule. Cap the number yourself if you want something like "99+".
+
+### Attributed Title
+
+For rich text in a title, pass `titleAttributed` and leave `title` empty.
+
+```swift
+var text = AttributedString("Promo ")
+var tag = AttributedString("NEW")
+tag.font = .system(size: 10, weight: .bold)
+text.append(tag)
+
+EDTSTabQuadRoundModel(id: "promo", title: "", titleAttributed: text, badge: 0)
+```
+
+- `title` wins. `titleAttributed` is only shown when `title` is an empty string (`""`). If both are set, the plain `title` is shown.
+- The style's font and color apply wherever the attributed text doesn't set its own. A color set inside the attributed text stays the same when the tab is selected, so it won't switch between the active and inactive colors.
 
 ### Selecting a Tab from Code
 
@@ -130,6 +142,32 @@ EDTSTabQuadRoundView(
 )
 ```
 
+### With Custom Fonts
+
+The title font is shared by the selected and unselected tabs. The badge number has its own font.
+
+```swift
+var style = EDTSTabQuadRoundStyle()
+
+// Title: change only what you need; the rest keeps its default
+style.fontWeight = .bold
+style.fontSize = 16
+
+// Badge number
+style.badgeFontSize = 12
+
+// A whole Font takes priority over name, weight, and size
+style.fontStyle = .system(size: 14, weight: .semibold)
+style.fontSize = 30 // ignored, because fontStyle is set
+```
+
+### With a Custom Animation Speed
+
+```swift
+var style = EDTSTabQuadRoundStyle()
+style.animationDuration = 0.4 // slower; the default is 0.25
+```
+
 ---
 
 ## Public Interface
@@ -140,16 +178,23 @@ EDTSTabQuadRoundView(
 public struct EDTSTabQuadRoundModel {
     public var id: String
     public var title: String
+    public var titleAttributed: AttributedString?
     public var badge: Int
 
-    public init(id: String, title: String, badge: Int)
+    public init(
+        id: String,
+        title: String,
+        titleAttributed: AttributedString? = nil,
+        badge: Int
+    )
 }
 ```
 
 | Property | Type | Description |
 |---|---|---|
 | `id` | `String` | Unique identifier of the tab. Must be unique within `data`; it is what `selectedId` holds |
-| `title` | `String` | Text shown in the tab, limited to one line |
+| `title` | `String` | Text shown in the tab, limited to one line. When it is not empty, it is shown even if `titleAttributed` is set |
+| `titleAttributed` | `AttributedString?` | Rich text for the title. Only shown when `title` is empty. Defaults to `nil` |
 | `badge` | `Int` | Number shown in a badge next to the title. `0` or less hides the badge |
 
 ---
@@ -161,7 +206,7 @@ init(
     data: [EDTSTabQuadRoundModel],
     selectedId: Binding<String?>,
     style: EDTSTabQuadRoundStyle = .init(),
-    height: CGFloat = 40,
+    height: Double = 40,
     onSelect: ((_ index: Int, _ id: String) -> Void)? = nil
 )
 ```
@@ -170,8 +215,8 @@ init(
 |---|---|---|---|
 | `data` | `[EDTSTabQuadRoundModel]` | — (required) | The tabs |
 | `selectedId` | `Binding<String?>` | — (required) | The `id` of the selected tab. The first tab is selected automatically when it is `nil` or not found in `data` |
-| `style` | `EDTSTabQuadRoundStyle` | `.init()` | Colors, fonts, and dimensions |
-| `height` | `CGFloat` | `40` | Height of the whole bar. The tabs are bottom-aligned inside it, so a `height` taller than the selected tab leaves a strip of `containerBackgroundColor` above |
+| `style` | `EDTSTabQuadRoundStyle` | `.init()` | Colors, fonts, dimensions, and animation duration |
+| `height` | `Double` | `40` | Height of the whole bar. The tabs are bottom-aligned inside it, so a `height` taller than the selected tab leaves a strip of `containerBackgroundColor` above |
 | `onSelect` | `((Int, String) -> Void)?` | `nil` | Called with the tab's index and id every time the user taps a tab. Not called for changes made through `selectedId` |
 
 ---
@@ -194,22 +239,49 @@ init(
 
 #### Fonts
 
+For the title and the badge number, the font is chosen in this order:
+
+1. `...Style`, when it is set
+2. Otherwise, a custom font built from `...Name` and `...Size`, with `...Weight` applied when set
+
+`FontWeight` is one of `.ultralight`, `.thin`, `.light`, `.regular`, `.medium`, `.semibold`, `.bold`, `.heavy`, or `.black`. A weight may have no visible effect if the font family doesn't include it; in that case, set the name to the font for that weight.
+
+##### Tab title
+
+One font is used for both the selected and the unselected tab.
+
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `selectedFont` | `Font` | `EDTSFont.Klik.B3.Semibold.font` | Title font of the selected tab |
-| `unselectedFont` | `Font` | `EDTSFont.Klik.B4.Medium.font` | Title font of unselected tabs |
-| `badgeFont` | `Font` | `EDTSFont.Klik.B4.Semibold.font` | Font of the badge number |
+| `fontStyle` | `Font?` | `nil` | A whole font. When set, the three properties below are ignored |
+| `fontName` | `String` | `EDTSFont.Klik.B3.Semibold.fontName` | Font name |
+| `fontWeight` | `FontWeight?` | `nil` | Weight applied to the font. `nil` keeps the weight of the font name |
+| `fontSize` | `Double` | `EDTSFont.Klik.B3.Semibold.fontSize` | Font size |
+
+##### Badge number
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `badgeFontStyle` | `Font?` | `nil` | A whole font. When set, the three properties below are ignored |
+| `badgeFontName` | `String` | `EDTSFont.Klik.B4.Semibold.fontName` | Font name |
+| `badgeFontWeight` | `FontWeight?` | `nil` | Weight applied to the font. `nil` keeps the weight of the font name |
+| `badgeFontSize` | `Double` | `EDTSFont.Klik.B4.Semibold.fontSize` | Font size |
 
 #### Dimensions
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `selectedWidth` | `CGFloat` | `150` | Width of the selected tab, when the width isn't shared equally (see "Tab Widths") |
-| `unselectedWidth` | `CGFloat` | `86` | Width of unselected tabs, when the width isn't shared equally |
-| `selectedHeight` | `CGFloat` | `32` | Height of the selected tab |
-| `unselectedHeight` | `CGFloat` | `28` | Height of unselected tabs |
-| `cornerRadius` | `CGFloat` | `12` | Radius of the tab's rounded corners, outer and inward |
-| `badgeSize` | `CGFloat` | `14` | Minimum width and height of the badge capsule |
+| `selectedWidth` | `Double` | `150` | Width of the selected tab, when the width isn't shared equally (see "Tab Widths") |
+| `unselectedWidth` | `Double` | `86` | Width of unselected tabs, when the width isn't shared equally |
+| `selectedHeight` | `Double` | `32` | Height of the selected tab |
+| `unselectedHeight` | `Double` | `28` | Height of unselected tabs |
+| `cornerRadius` | `Double` | `12` | Radius of the tab's rounded corners, outer and inward |
+| `badgeSize` | `Double` | `14` | Minimum width and height of the badge capsule |
+
+#### Animation
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `animationDuration` | `Double` | `0.25` | Duration in seconds of the selection animation (resize, corners, colors) and of the scroll-to-center |
 
 ---
 
@@ -248,6 +320,7 @@ On a phone, five or more tabs always use `selectedWidth` and `unselectedWidth`.
 | Four or more tabs | The selected tab is scrolled to the horizontal center of the bar |
 | Three tabs | The row scrolls, but the selected tab isn't re-centered |
 | One or two tabs | The row doesn't scroll |
+| User drags past the first or last tab | The list stops at the edge. It doesn't bounce, so the container never shows a gap |
 
 The selected tab is also exposed to VoiceOver with the selected trait.
 
@@ -255,19 +328,17 @@ The selected tab is also exposed to VoiceOver with the selected trait.
 
 ## Animation Behavior
 
-These animations are fixed and can't be configured.
+All durations use `style.animationDuration` (0.25s by default). The animation type itself can't be configured.
 
 | Phase | Trigger | Animation | Duration | Notes |
 |---|---|---|---|---|
-| Tab resize | `selectedId` changes | Ease in-out | 0.2s | The selected tab grows and the previous one shrinks. Applies to taps and to changes from code |
-| Scroll to center | `selectedId` changes with four or more tabs | Ease in-out | 0.3s | The selected tab is scrolled to the center of the bar |
-| Shape change | `selectedId` changes | None | — | Corner shapes and shadows switch immediately, while the widths animate |
+| Tab resize | `selectedId` changes | Ease in-out | `animationDuration` | The selected tab grows and the previous one shrinks. Applies to taps and to changes from code |
+| Corner shape | `selectedId` changes | Ease in-out | `animationDuration` | Each corner goes smoothly between square and round, so a tab never jumps from one shape to the other |
+| Shadows | `selectedId` changes | Ease in-out | `animationDuration` | The selected tab's shadow and the unselected tab's bottom shade fade in and out |
+| Colors | `selectedId` changes | Ease in-out | `animationDuration` | Backgrounds, title, and badge colors fade to the new state |
+| Scroll to center | `selectedId` changes with four or more tabs | Ease in-out | `animationDuration` | The selected tab is scrolled to the center of the bar |
 
----
-
-## Not Included
-
-`EDTSTabQuadRound` has a fixed look and doesn't support custom cells, a skeleton loading state, or dynamic widths based on the title. If you need those, use `EDTSTabDefault`.
+The title font is the same for both states, so the title doesn't change size or weight when a tab is selected.
 
 ---
 

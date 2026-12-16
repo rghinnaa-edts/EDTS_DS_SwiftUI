@@ -7,7 +7,7 @@ The `EDTSTabDefault` component is a horizontally scrolling tab bar with a slidin
 - Binding-driven selection with `selectedId`, so the parent screen always knows the active tab
 - Sliding underline indicator that moves between tabs when the selection changes
 - Fixed, dynamic (text-based), or intrinsic tab widths
-- Colors, font, paddings, and indicator shape configurable through `EDTSTabDefaultStyle`
+- Colors, title font (name, weight, and size), paddings, and indicator shape configurable through `EDTSTabDefaultStyle`
 
 ---
 
@@ -66,6 +66,33 @@ struct ContentView: View {
 
 - You don't need to set `selectedId` yourself. When it is `nil`, or holds an id that isn't in `data`, the first tab is selected automatically.
 - `onSelect` is only called when the user taps a tab that isn't already selected.
+
+### Attributed Title
+
+For rich text in a tab, add `titleAttributed` to your model and leave `title` empty.
+
+```swift
+struct TabItem: EDTSTabDefaultModelProtocol {
+    let id: String
+    let title: String
+    var titleAttributed: AttributedString? = nil
+}
+
+var text = AttributedString("Promo ")
+var tag = AttributedString("NEW")
+tag.font = .system(size: 10, weight: .bold)
+text.append(tag)
+
+let items = [
+    TabItem(id: "all", title: "Semua"),
+    TabItem(id: "promo", title: "", titleAttributed: text)
+]
+```
+
+- `titleAttributed` is optional in your model. It has a default that returns `nil`, so existing models compile without changes.
+- `title` wins. `titleAttributed` is only shown when `title` is an empty string (`""`). If both are set, the plain `title` is shown.
+- The style's font and color apply wherever the attributed text doesn't set its own. A color set inside the attributed text stays the same when the tab is selected, so it won't switch between `textColor` and `textActiveColor`.
+- In a custom cell, read `item.titleAttributed` yourself.
 
 ### Dynamic Width
 
@@ -159,6 +186,38 @@ EDTSTabDefaultView(
 
 The default `textColor` and `textActiveColor` are both `EDTSColor.blue50`, so out of the box the selected tab is told apart only by its indicator. Set different values if you also want the text to change.
 
+### With Custom Padding
+
+`paddingLeading` and `paddingTrailing` add space on each side of a tab's title. The indicator grows with it, because it spans the whole tab.
+
+```swift
+var style = EDTSTabDefaultStyle()
+style.paddingLeading = 12
+style.paddingTrailing = 12
+
+EDTSTabDefaultView(data: items, selectedId: $selectedId, style: style)
+```
+
+Both default to `0`. This is different from `layout`, which adds space around the whole row.
+
+### With Custom Font
+
+The title has four font properties: `titleFontStyle`, `titleFontName`, `titleFontWeight`, and `titleFontSize`.
+
+```swift
+var style = EDTSTabDefaultStyle()
+
+// Change only what you need; the rest keeps its default
+style.titleFontWeight = .semibold
+style.titleFontSize = 16
+
+// A whole Font takes priority over name, weight, and size
+style.titleFontStyle = .system(size: 14, weight: .medium)
+style.titleFontSize = 30 // ignored, because titleFontStyle is set
+
+EDTSTabDefaultView(data: items, selectedId: $selectedId, style: style)
+```
+
 ### With Custom Layout
 
 ```swift
@@ -212,13 +271,19 @@ EDTSTabDefaultView(
 public protocol EDTSTabDefaultModelProtocol {
     var id: String { get }
     var title: String { get }
+    var titleAttributed: AttributedString? { get }
+}
+
+public extension EDTSTabDefaultModelProtocol {
+    var titleAttributed: AttributedString? { nil }
 }
 ```
 
 | Property | Type | Description |
 |---|---|---|
 | `id` | `String` | Unique identifier of the tab. Must be unique within `data`; it is what `selectedId` holds |
-| `title` | `String` | Text shown in the tab |
+| `title` | `String` | Text shown in the tab. When it is not empty, it is shown even if `titleAttributed` is set |
+| `titleAttributed` | `AttributedString?` | Rich text for the tab. Optional: it defaults to `nil`, so you only add it to your model when you need it. Only shown when `title` is empty |
 
 ---
 
@@ -285,6 +350,8 @@ init(
 
 ### `EDTSTabDefaultStyle`
 
+#### Colors and shape
+
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `indicatorColor` | `Color` | `EDTSColor.blue50` | Color of the underline under the selected tab |
@@ -292,11 +359,33 @@ init(
 | `textActiveColor` | `Color` | `EDTSColor.blue50` | Title color of the selected tab |
 | `cellBackgroundColor` | `Color` | `.clear` | Background behind each individual tab |
 | `backgroundColor` | `Color` | `EDTSColor.white` | Background of the whole bar |
-| `paddingTop` | `CGFloat` | `8` | Space above the title |
-| `paddingBottom` | `CGFloat` | `6` | Space between the title and the indicator |
-| `indicatorHeight` | `CGFloat` | `2` | Thickness of the indicator |
-| `indicatorCornerRadius` | `CGFloat` | `2` | Corner radius of the indicator |
-| `font` | `Font` | `EDTSFont.Klik.B3.Regular.font` | Title font |
+| `indicatorHeight` | `Double` | `2` | Thickness of the indicator |
+| `indicatorCornerRadius` | `Double` | `2` | Corner radius of the indicator |
+
+#### Padding
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `paddingTop` | `Double` | `8` | Space above the title |
+| `paddingBottom` | `Double` | `6` | Space between the title and the indicator |
+| `paddingLeading` | `Double` | `0` | Space before the title. The tab, and its indicator, grow with it |
+| `paddingTrailing` | `Double` | `0` | Space after the title. The tab, and its indicator, grow with it |
+
+#### Title font
+
+The title font is chosen in this order:
+
+1. `titleFontStyle`, when it is set
+2. Otherwise, a custom font built from `titleFontName` and `titleFontSize`, with `titleFontWeight` applied when set
+
+`FontWeight` is one of `.ultralight`, `.thin`, `.light`, `.regular`, `.medium`, `.semibold`, `.bold`, `.heavy`, or `.black`. A weight may have no visible effect if the font family doesn't include it; in that case, set `titleFontName` to the font for that weight.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `titleFontStyle` | `Font?` | `nil` | A whole font. When set, the three properties below are ignored |
+| `titleFontName` | `String` | `EDTSFont.Klik.B3.Regular.fontName` | Font name |
+| `titleFontWeight` | `FontWeight?` | `nil` | Weight applied to the font. `nil` keeps the weight of the font name |
+| `titleFontSize` | `Double` | `EDTSFont.Klik.B3.Regular.fontSize` | Font size |
 
 ---
 
@@ -304,11 +393,11 @@ init(
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `top` | `CGFloat` | `0` | Space above the row of tabs |
-| `leading` | `CGFloat` | `16` | Space before the first tab |
-| `bottom` | `CGFloat` | `0` | Space below the row of tabs |
-| `trailing` | `CGFloat` | `16` | Space after the last tab |
-| `itemSpacing` | `CGFloat` | `12` | Space between neighboring tabs |
+| `top` | `Double` | `0` | Space above the row of tabs |
+| `leading` | `Double` | `16` | Space before the first tab |
+| `bottom` | `Double` | `0` | Space below the row of tabs |
+| `trailing` | `Double` | `16` | Space after the last tab |
+| `itemSpacing` | `Double` | `12` | Space between neighboring tabs |
 
 ---
 
@@ -316,12 +405,12 @@ init(
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `width` | `CGFloat` | `0` | Fixed width of every tab. `0` uses the title's intrinsic width. Ignored when `useDynamicWidth` is `true` |
-| `height` | `CGFloat` | `0` | Fixed height of every tab. `0` uses the tab's intrinsic height |
+| `width` | `Double` | `0` | Fixed width of every tab. `0` uses the title's intrinsic width. Ignored when `useDynamicWidth` is `true` |
+| `height` | `Double` | `0` | Fixed height of every tab. `0` uses the tab's intrinsic height |
 | `useDynamicWidth` | `Bool` | `false` | Sizes each tab to its title, kept between `minWidth` and `maxWidth` |
-| `minWidth` | `CGFloat` | `60` | Smallest width of a tab. Only used when `useDynamicWidth` is `true` |
-| `maxWidth` | `CGFloat` | `200` | Largest width of a tab. Longer titles are truncated. Only used when `useDynamicWidth` is `true` |
-| `horizontalPadding` | `CGFloat` | `16` | Reserved. Accepted but not applied yet. To add space around a title, use `layout.itemSpacing` or a custom cell |
+| `minWidth` | `Double` | `60` | Smallest width of a tab. Only used when `useDynamicWidth` is `true` |
+| `maxWidth` | `Double` | `200` | Largest width of a tab. Longer titles are truncated. Only used when `useDynamicWidth` is `true` |
+| `horizontalPadding` | `Double` | `16` | Reserved. Accepted but not applied yet. To add space around a title, use `style.paddingLeading` and `style.paddingTrailing`, `layout.itemSpacing`, or a custom cell |
 
 ---
 
@@ -330,12 +419,18 @@ init(
 The default tab. You normally don't create it yourself, but you can reuse it inside a custom `cell` closure.
 
 ```swift
-init(title: String, isSelected: Bool, style: EDTSTabDefaultStyle = .init())
+init(
+    title: String,
+    titleAttributed: AttributedString? = nil,
+    isSelected: Bool,
+    style: EDTSTabDefaultStyle = .init()
+)
 ```
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `title` | `String` | — (required) | Text of the tab, limited to one line |
+| `title` | `String` | — (required) | Text of the tab, limited to one line. When it is not empty, it is shown even if `titleAttributed` is set |
+| `titleAttributed` | `AttributedString?` | `nil` | Rich text of the tab. Only shown when `title` is empty |
 | `isSelected` | `Bool` | — (required) | Whether the tab shows its active color and indicator |
 | `style` | `EDTSTabDefaultStyle` | `.init()` | Colors, font, paddings, and indicator shape |
 
@@ -349,6 +444,7 @@ init(title: String, isSelected: Bool, style: EDTSTabDefaultStyle = .init())
 | User taps an unselected tab | `selectedId` updates, the indicator slides over, the tab scrolls to the center, and `onSelect` is called |
 | User taps the selected tab | Nothing happens, and `onSelect` is not called |
 | `selectedId` changes from code | The tab scrolls to the center. The indicator slides only if the change is inside `withAnimation`. `onSelect` is not called |
+| `title` and `titleAttributed` are both set | `title` is shown. `titleAttributed` is only used when `title` is empty |
 | `isScrollable` is `false` | Scrolling is disabled. Taps still work. Uses `scrollDisabled` on iOS 16 and later, and a drag-gesture fallback on earlier versions |
 | `isSkeleton` is `true` | The skeleton replaces the tabs. Tabs and skeleton cross-fade as the flag changes |
 

@@ -13,11 +13,17 @@ import SwiftUI
 public struct EDTSTabQuadRoundModel {
     public var id: String
     public var title: String
+    /// Optional rich text. Only shown when `title` is empty; `title` wins when both are set.
+    public var titleAttributed: AttributedString?
     public var badge: Int
 
-    public init(id: String, title: String, badge: Int) {
+    public init(id: String,
+                title: String,
+                titleAttributed: AttributedString? = nil,
+                badge: Int) {
         self.id = id
         self.title = title
+        self.titleAttributed = titleAttributed
         self.badge = badge
     }
 }
@@ -34,18 +40,50 @@ public struct EDTSTabQuadRoundStyle {
     public var badgeTextColor: Color = EDTSColor.white
     public var badgeTextActiveColor: Color = EDTSColor.white
     public var containerBackgroundColor: Color = EDTSColor.blue50
-    public var selectedFont: Font = EDTSFont.Klik.B3.Semibold.font
-    public var unselectedFont: Font = EDTSFont.Klik.B4.Medium.font
-    public var badgeFont: Font = EDTSFont.Klik.B4.Semibold.font
 
-    public var selectedWidth: CGFloat = 150
-    public var unselectedWidth: CGFloat = 86
-    public var selectedHeight: CGFloat = 32
-    public var unselectedHeight: CGFloat = 28
-    public var cornerRadius: CGFloat = 12
-    public var badgeSize: CGFloat = 14
+    public var fontStyle: Font?
+    public var fontName: String = EDTSFont.Klik.B3.Semibold.fontName
+    public var fontWeight: FontWeight?
+    public var fontSize: Double = EDTSFont.Klik.B3.Semibold.fontSize
+
+    public var badgeFontStyle: Font?
+    public var badgeFontName: String = EDTSFont.Klik.B4.Semibold.fontName
+    public var badgeFontWeight: FontWeight?
+    public var badgeFontSize: Double = EDTSFont.Klik.B4.Semibold.fontSize
+
+    public var selectedWidth: Double = 150
+    public var unselectedWidth: Double = 86
+    public var selectedHeight: Double = 32
+    public var unselectedHeight: Double = 28
+    public var cornerRadius: Double = 12
+    public var badgeSize: Double = 14
+    public var animationDuration: Double = 0.25
 
     public init() {}
+
+    // MARK: Resolved fonts
+
+    var resolvedFont: Font {
+        resolveFont(fontStyle,
+                    name: fontName,
+                    weight: fontWeight,
+                    size: fontSize)
+    }
+
+    var resolvedBadgeFont: Font {
+        resolveFont(badgeFontStyle,
+                    name: badgeFontName,
+                    weight: badgeFontWeight,
+                    size: badgeFontSize)
+    }
+
+    private func resolveFont(_ font: Font?, name: String, weight: FontWeight?, size: Double) -> Font {
+        if let font { return font }
+
+        let custom = Font.custom(name, size: size)
+        guard let weight else { return custom }
+        return custom.weight(setupFontWeight(from: weight.rawValue))
+    }
 }
 
 // MARK: - Corner shape
@@ -59,15 +97,38 @@ private nonisolated struct EDTSTabCorners: OptionSet, Sendable {
 }
 
 private struct EDTSTabCornerShape: Shape {
-    var corners: EDTSTabCorners
-    var radius: CGFloat
+    var topLeft: Double
+    var topRight: Double
+    var bottomLeft: Double
+    var bottomRight: Double
+
+    init(corners: EDTSTabCorners, radius: Double) {
+        self.topLeft = corners.contains(.topLeft) ? radius : 0
+        self.topRight = corners.contains(.topRight) ? radius : 0
+        self.bottomLeft = corners.contains(.bottomLeft) ? radius : 0
+        self.bottomRight = corners.contains(.bottomRight) ? radius : 0
+    }
+
+    var animatableData: AnimatablePair<AnimatablePair<Double, Double>,
+                                       AnimatablePair<Double, Double>> {
+        get {
+            AnimatablePair(AnimatablePair(topLeft, topRight),
+                           AnimatablePair(bottomLeft, bottomRight))
+        }
+        set {
+            topLeft = newValue.first.first
+            topRight = newValue.first.second
+            bottomLeft = newValue.second.first
+            bottomRight = newValue.second.second
+        }
+    }
 
     func path(in rect: CGRect) -> Path {
-        let r = min(radius, rect.width / 2, rect.height / 2)
-        let tl = corners.contains(.topLeft) ? r : 0
-        let tr = corners.contains(.topRight) ? r : 0
-        let bl = corners.contains(.bottomLeft) ? r : 0
-        let br = corners.contains(.bottomRight) ? r : 0
+        let maxRadius = max(min(rect.width / 2, rect.height / 2), 0)
+        let tl = min(max(topLeft, 0), maxRadius)
+        let tr = min(max(topRight, 0), maxRadius)
+        let bl = min(max(bottomLeft, 0), maxRadius)
+        let br = min(max(bottomRight, 0), maxRadius)
 
         var path = Path()
         path.move(to: CGPoint(x: rect.minX + tl, y: rect.minY))
@@ -117,7 +178,7 @@ private struct EDTSTabQuadRoundCellView: View {
     let totalCount: Int
     let style: EDTSTabQuadRoundStyle
 
-    private var tabHeight: CGFloat {
+    private var tabHeight: Double {
         isSelected ? style.selectedHeight : style.unselectedHeight
     }
 
@@ -154,16 +215,20 @@ private struct EDTSTabQuadRoundCellView: View {
                 .fill(backdropColor)
                 .frame(height: style.unselectedHeight)
 
-            if isSelected {
-                EDTSTabCornerShape(corners: [.topLeft, .topRight], radius: style.cornerRadius)
-                    .fill(style.backgroundActiveColor)
-                    .shadow(color: EDTSColor.black.opacity(0.15), radius: 2, x: 0, y: 0)
-                    .frame(height: max(tabHeight - style.cornerRadius, 0))
-                    .frame(height: tabHeight, alignment: .top)
-            }
+            // Shadow behind the selected tab. Always in the tree and faded in/out,
+            // so it doesn't pop in and out when the selection changes.
+            EDTSTabCornerShape(corners: [.topLeft, .topRight], radius: style.cornerRadius)
+                .fill(style.backgroundActiveColor)
+                .shadow(color: EDTSColor.black.opacity(0.15), radius: 2, x: 0, y: 0)
+                .frame(height: max(tabHeight - style.cornerRadius, 0))
+                .frame(height: tabHeight, alignment: .top)
+                .opacity(isSelected ? 1 : 0)
 
             tab
         }
+        .animation(.easeInOut(duration: style.animationDuration), value: isSelected)
+        .animation(.easeInOut(duration: style.animationDuration), value: isBeforeSelected)
+        .animation(.easeInOut(duration: style.animationDuration), value: isAfterSelected)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
@@ -174,18 +239,17 @@ private struct EDTSTabQuadRoundCellView: View {
         return ZStack {
             shape.fill(isSelected ? style.backgroundActiveColor : style.backgroundColor)
 
-            if !isSelected {
-                // Inner bottom shadow
-                LinearGradient(
-                    stops: [
-                        .init(color: .clear, location: 0.85),
-                        .init(color: EDTSColor.black.opacity(0.05), location: 1.0)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .clipShape(shape)
-            }
+            // Inner bottom shadow. Always in the tree and faded in/out.
+            LinearGradient(
+                stops: [
+                    .init(color: .clear, location: 0.85),
+                    .init(color: EDTSColor.black.opacity(0.05), location: 1.0)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .clipShape(shape)
+            .opacity(isSelected ? 0 : 1)
 
             content
         }
@@ -194,14 +258,20 @@ private struct EDTSTabQuadRoundCellView: View {
 
     private var content: some View {
         HStack(spacing: 4) {
-            Text(item.title)
-                .font(isSelected ? style.selectedFont : style.unselectedFont)
+            Group {
+                if item.title.isEmpty, let titleAttributed = item.titleAttributed {
+                    Text(titleAttributed)
+                } else {
+                    Text(item.title)
+                }
+            }
+                .font(style.resolvedFont)
                 .foregroundColor(isSelected ? style.textActiveColor : style.textColor)
                 .lineLimit(1)
 
             if item.badge > 0 {
                 Text("\(item.badge)")
-                    .font(style.badgeFont)
+                    .font(style.resolvedBadgeFont)
                     .foregroundColor(isSelected ? style.badgeTextActiveColor : style.badgeTextColor)
                     .padding(.horizontal, 3)
                     .frame(minWidth: style.badgeSize, minHeight: style.badgeSize)
@@ -215,6 +285,32 @@ private struct EDTSTabQuadRoundCellView: View {
     }
 }
 
+// MARK: - No bounce
+
+private struct EDTSNoBounceScrollView: UIViewRepresentable {
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        view.backgroundColor = .clear
+        return view
+    }
+
+    func updateUIView(_ uiView: UIView, context: Context) {
+        DispatchQueue.main.async {
+            var current: UIView? = uiView
+            while let view = current {
+                if let scrollView = view as? UIScrollView {
+                    scrollView.bounces = false
+                    scrollView.alwaysBounceHorizontal = false
+                    scrollView.alwaysBounceVertical = false
+                    return
+                }
+                current = view.superview
+            }
+        }
+    }
+}
+
 // MARK: - Tab View
 
 public struct EDTSTabQuadRoundView: View {
@@ -222,14 +318,14 @@ public struct EDTSTabQuadRoundView: View {
     public var data: [EDTSTabQuadRoundModel]
     @Binding public var selectedId: String?
     public var style: EDTSTabQuadRoundStyle
-    public var height: CGFloat
+    public var height: Double
     public var onSelect: ((_ index: Int, _ id: String) -> Void)?
 
     public init(
         data: [EDTSTabQuadRoundModel],
         selectedId: Binding<String?>,
         style: EDTSTabQuadRoundStyle = .init(),
-        height: CGFloat = 40,
+        height: Double = 40,
         onSelect: ((_ index: Int, _ id: String) -> Void)? = nil
     ) {
         self.data = data
@@ -246,13 +342,13 @@ public struct EDTSTabQuadRoundView: View {
         .frame(height: height)
         .background(style.containerBackgroundColor)
         .onAppear(perform: selectDefaultTabIfNeeded)
-        .onChange(of: data.map(\.id)) { _ in selectDefaultTabIfNeeded() }
+        .edtsOnChange(of: data.map(\.id)) { _ in selectDefaultTabIfNeeded() }
     }
 
     // MARK: Layout
 
     @ViewBuilder
-    private func content(containerWidth: CGFloat) -> some View {
+    private func content(containerWidth: Double) -> some View {
         let metrics = WidthMetrics(count: data.count,
                                    containerWidth: containerWidth,
                                    style: style)
@@ -261,10 +357,11 @@ public struct EDTSTabQuadRoundView: View {
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
                     tabs(metrics: metrics)
+                        .background(EDTSNoBounceScrollView())
                 }
-                .onChange(of: selectedId) { id in
+                .edtsOnChange(of: selectedId) { id in
                     guard data.count > 3, let id else { return }
-                    withAnimation(.easeInOut(duration: 0.3)) {
+                    withAnimation(.easeInOut(duration: style.animationDuration)) {
                         proxy.scrollTo(id, anchor: .center)
                     }
                 }
@@ -301,7 +398,7 @@ public struct EDTSTabQuadRoundView: View {
                 .id(item.id)
             }
         }
-        .animation(.easeInOut(duration: 0.2), value: selectedId)
+        .animation(.easeInOut(duration: style.animationDuration), value: selectedId)
     }
 
     // MARK: Selection
@@ -321,30 +418,30 @@ public struct EDTSTabQuadRoundView: View {
     }
 }
 
-// MARK: - Width rules (same as the UIKit version)
+// MARK: - Width rules
 
 private struct WidthMetrics {
     let count: Int
-    let containerWidth: CGFloat
+    let containerWidth: Double
     let style: EDTSTabQuadRoundStyle
 
-    private let paddingFactor: CGFloat = 1.2
+    private let paddingFactor: Double = 1.2
 
     private var useEqualWidth: Bool {
         switch count {
         case 1, 3, 4: return false
         case 2: return true
-        default: return CGFloat(count) * style.unselectedWidth <= containerWidth
+        default: return Double(count) * style.unselectedWidth <= containerWidth
         }
     }
 
-    private var equalWidth: CGFloat {
+    private var equalWidth: Double {
         guard count > 0 else { return 0 }
-        let base = containerWidth / CGFloat(count)
+        let base = containerWidth / Double(count)
         return count <= 2 ? base : base * paddingFactor
     }
 
-    func width(isSelected: Bool) -> CGFloat {
+    func width(isSelected: Bool) -> Double {
         if count == 1 { return style.selectedWidth }
 
         if count == 3 {
