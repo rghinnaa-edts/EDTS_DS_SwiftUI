@@ -82,9 +82,9 @@ public struct EDTSCheckbox: View {
         if let icon { return icon }
         switch checkboxType {
         case .checked:
-            return Image("ic_check")
+            return Image("ic_check", bundle: .edtsDS)
         case .indeterminated:
-            return Image("ic_minus")
+            return Image("ic_minus", bundle: .edtsDS)
         }
     }
 

@@ -45,6 +45,7 @@ Pod::Spec.new do |spec|
   spec.subspec 'Animations' do |ss|
     ss.source_files = 'EDTS_DS_SwiftUI/Views/Animations/**/*.swift'
     ss.dependency 'EDTS_DS_SwiftUI/Color'
+    ss.dependency 'EDTS_DS_SwiftUI/Extensions' # uses edtsOnChange
   end
 
   # ──────────────────────────────────────────────────────────
@@ -158,14 +159,14 @@ Pod::Spec.new do |spec|
 
   # Circular Loading
   spec.subspec 'CircularLoading' do |ss|
-    ss.source_files = 'EDTS_DS_SwiftUI/Views/Components/General/ProgressTracker/CircularLoading/**/*.swift'
-    set_resources_if_present.call(ss, "EDTS_DS_SwiftUI/Views/Components/General/ProgressTracker/CircularLoading/**/*.xib")
+    ss.source_files = 'EDTS_DS_SwiftUI/Views/Components/General/ProgressTracker/Circular/**/*.swift'
+    set_resources_if_present.call(ss, "EDTS_DS_SwiftUI/Views/Components/General/ProgressTracker/Circular/**/*.xib")
     ss.dependency 'EDTS_DS_SwiftUI/Color'
     ss.dependency 'EDTS_DS_SwiftUI/Font'
     ss.dependency 'EDTS_DS_SwiftUI/Assets'
     ss.dependency 'EDTS_DS_SwiftUI/Extensions'
     ss.dependency 'EDTS_DS_SwiftUI/View'
-    ss.dependency 'EDTS_DS_SwiftUI/ProgressTracker'
+    ss.dependency 'EDTS_DS_SwiftUI/Animations'
   end
 
   # Coachmark
@@ -199,6 +200,30 @@ Pod::Spec.new do |spec|
     ss.dependency 'EDTS_DS_SwiftUI/Assets'
     ss.dependency 'EDTS_DS_SwiftUI/Extensions'
     ss.dependency 'EDTS_DS_SwiftUI/View'
+    ss.dependency 'EDTS_DS_SwiftUI/CircularLoading'
+    ss.dependency 'EDTS_DS_SwiftUI/Animations'
+  end
+
+  # Checkbox Group
+  spec.subspec 'CheckboxGroup' do |ss|
+    ss.source_files = 'EDTS_DS_SwiftUI/Views/Components/General/Checkbox/**/*.swift'
+    set_resources_if_present.call(ss, "EDTS_DS_SwiftUI/Views/Components/General/Checkbox/**/*.xib")
+    ss.dependency 'EDTS_DS_SwiftUI/Color'
+    ss.dependency 'EDTS_DS_SwiftUI/Font'
+    ss.dependency 'EDTS_DS_SwiftUI/Assets'
+    ss.dependency 'EDTS_DS_SwiftUI/Extensions'
+    ss.dependency 'EDTS_DS_SwiftUI/Checkbox'  
+  end
+
+  # Chip Group
+  spec.subspec 'ChipGroup' do |ss|
+    ss.source_files = 'EDTS_DS_SwiftUI/Views/Components/General/Chip/**/*.swift'
+    set_resources_if_present.call(ss, "EDTS_DS_SwiftUI/Views/Components/General/Chip/**/*.xib")
+    ss.dependency 'EDTS_DS_SwiftUI/Color'
+    ss.dependency 'EDTS_DS_SwiftUI/Font'
+    ss.dependency 'EDTS_DS_SwiftUI/Assets'
+    ss.dependency 'EDTS_DS_SwiftUI/Extensions'
+    ss.dependency 'EDTS_DS_SwiftUI/Chip'
   end
 
   # Radio Button
@@ -210,6 +235,18 @@ Pod::Spec.new do |spec|
     ss.dependency 'EDTS_DS_SwiftUI/Assets'
     ss.dependency 'EDTS_DS_SwiftUI/Extensions'
     ss.dependency 'EDTS_DS_SwiftUI/View'
+  end
+
+  # Radio Group
+  spec.subspec 'RadioGroup' do |ss|
+    ss.source_files = 'EDTS_DS_SwiftUI/Views/Components/General/RadioButton/**/*.swift'
+    set_resources_if_present.call(ss, "EDTS_DS_SwiftUI/Views/Components/General/RadioButton/**/*.xib")
+    ss.dependency 'EDTS_DS_SwiftUI/Color'
+    ss.dependency 'EDTS_DS_SwiftUI/Font'
+    ss.dependency 'EDTS_DS_SwiftUI/Assets'
+    ss.dependency 'EDTS_DS_SwiftUI/Extensions'
+    ss.dependency 'EDTS_DS_SwiftUI/View'
+    ss.dependency 'EDTS_DS_SwiftUI/RadioButton'
   end
 
 # Shape
@@ -274,7 +311,7 @@ Pod::Spec.new do |spec|
   spec.subspec 'Klik' do |klik|
 
   # Card Coupon Offered
-  klik.subspec 'CouponOffered' do |ss|
+  klik.subspec 'CardCouponOffered' do |ss|
     ss.source_files = 'EDTS_DS_SwiftUI/Views/Components/KlikIDM/Card/CouponOffered/**/*.swift'
     set_resources_if_present.call(ss, "EDTS_DS_SwiftUI/Views/Components/KlikIDM/Card/CouponOffered/**/*.xib")
     ss.dependency 'EDTS_DS_SwiftUI/Color'
@@ -288,7 +325,7 @@ Pod::Spec.new do |spec|
   end
 
   # Card My Coupon
-  klik.subspec 'MyCoupon' do |ss|
+  klik.subspec 'CardMyCoupon' do |ss|
     ss.source_files = 'EDTS_DS_SwiftUI/Views/Components/KlikIDM/Card/MyCoupon/**/*.swift'
     set_resources_if_present.call(ss, "EDTS_DS_SwiftUI/Views/Components/KlikIDM/Card/MyCoupon/**/*.xib")
     ss.dependency 'EDTS_DS_SwiftUI/Color'
@@ -301,7 +338,7 @@ Pod::Spec.new do |spec|
   end
 
   # Card Product
-  klik.subspec 'Product' do |ss|
+  klik.subspec 'CardProduct' do |ss|
     ss.source_files = 'EDTS_DS_SwiftUI/Views/Components/KlikIDM/Card/Product/**/*.swift'
     set_resources_if_present.call(ss, "EDTS_DS_SwiftUI/Views/Components/KlikIDM/Card/Product/**/*.xib")
     ss.dependency 'EDTS_DS_SwiftUI/Color'
@@ -313,7 +350,7 @@ Pod::Spec.new do |spec|
   end
 
   # Card Shopping Type
-  klik.subspec 'ShoppingType' do |ss|
+  klik.subspec 'CardShoppingType' do |ss|
     ss.source_files = 'EDTS_DS_SwiftUI/Views/Components/KlikIDM/Card/ShoppingType/**/*.swift'
     set_resources_if_present.call(ss, "EDTS_DS_SwiftUI/Views/Components/KlikIDM/Card/ShoppingType/**/*.xib")
     ss.dependency 'EDTS_DS_SwiftUI/Color'
