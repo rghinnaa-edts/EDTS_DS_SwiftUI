@@ -6,7 +6,7 @@ The `EDTSTextField` component is a form input with a title above the value insid
 
 - Four states — `default`, `focus`, `error`, and `disabled` — each with its own colors, and a border and background that fade between them
 - Title with an optional required marker (`*`), and an `AttributedString` title for rich text
-- [ ] Password mode with a show/hide button, and a clear button that appears when there is text
+- Password mode with a show/hide button, and a clear button that fades and scales in when there is text
 - Placeholder that always matches the value font (name, weight, and size)
 
 ## Preview
@@ -163,6 +163,11 @@ EDTSTextField(
     isClearable: true
 )
 ```
+
+- The clear button fades and scales in when the field gets text, and out when it becomes empty.
+- It has no press effect.
+- Its space stays reserved while it is hidden, so the text area keeps the same width.
+- It still clears the text when the field is disabled or read-only. Set `isClearable` to `false` in those cases if the value must not change.
 
 ### Character Counter
 
@@ -326,7 +331,7 @@ init(
 | `isPassword` | `Bool` | `false` | Hides the text and shows a show/hide button |
 | `isPasswordToggleHide` | `Bool` | `false` | Hides the show/hide button in password mode |
 | `isClearable` | `Bool` | `false` | Shows a clear button while the field has text. Not used in password mode |
-| `isReadOnly` | `Bool` | `false` | The user can't edit or focus the field, but it keeps the normal look |
+| `isReadOnly` | `Bool` | `false` | The user can't type in or focus the field, but it keeps the normal look |
 | `counterMax` | `Int?` | `nil` | Maximum number of characters, shown as a counter. `nil` means no limit and no counter |
 | `isCounterHide` | `Bool` | `false` | Hides the counter but keeps the limit |
 | `keyboardType` | `UIKeyboardType` | `.default` | Keyboard shown when the field is focused |
@@ -351,7 +356,7 @@ init(
 | `.default` | Normal look. Switches to the focus look by itself while the user is typing |
 | `.focus` | Always shows the focus look |
 | `.error` | Error look. Stays in place while the user types |
-| `.disabled` | Disabled look. The user can't edit or focus the field |
+| `.disabled` | Disabled look. The user can't type in or focus the field |
 
 The look is chosen in this order: `.disabled`, then `.error`, then `.focus` (set from code, or reached by itself from `.default` while focused), then `.default`.
 
@@ -388,11 +393,11 @@ Each of these is an `EDTSTextFieldStateValue`.
 | `iconTrailingTintColor` | `Color` | `grey60` in every state | Tint of the trailing icon |
 | `bgColor` | `Color` | `white`; `errorWeak` on error; `grey20` when disabled | Background of the field |
 | `borderColor` | `Color` | `grey30`; `blue30` on focus; `errorStrong` on error | Border color |
-| `borderWidth` | `CGFloat` | `1` in every state | Border thickness |
+| `borderWidth` | `Double` | `1` in every state | Border thickness |
 | `supportTextColor` | `Color` | `grey50`; `errorStrong` on error | Color of the support message |
 | `counterTextColor` | `Color` | `grey50`; `errorStrong` on error | Color of the counter |
 
-All defaults are `EDTSColor` values.
+All color defaults are `EDTSColor` values.
 
 #### Colors for every state
 
@@ -401,7 +406,7 @@ All defaults are `EDTSColor` values.
 | `requiredTextColor` | `Color` | `EDTSColor.red30` | Color of the `*` |
 | `passwordIconTintColor` | `Color` | `EDTSColor.grey50` | Tint of the show/hide button |
 | `clearIconTintColor` | `Color` | `EDTSColor.grey50` | Tint of the clear button |
-| `iconPressColor` | `Color` | `EDTSColor.grey30` at 40% | Circle shown behind a tappable icon while it is pressed |
+| `iconPressColor` | `Color` | `EDTSColor.grey30` at 40% | Circle shown behind a tappable icon while it is pressed. Not used by the clear button |
 
 #### Fonts
 
@@ -419,7 +424,7 @@ For the title, value, support message, and counter, the font is chosen in this o
 | `titleFontStyle` | `Font?` | `nil` | A whole font. When set, the three properties below are ignored |
 | `titleFontName` | `String` | `EDTSFont.Klik.H3.fontName` | Font name |
 | `titleFontWeight` | `FontWeight?` | `nil` | Weight applied to the font. `nil` keeps the weight of the font name |
-| `titleFontSize` | `CGFloat` | `EDTSFont.Klik.H3.fontSize` | Font size |
+| `titleFontSize` | `Double` | `EDTSFont.Klik.H3.fontSize` | Font size |
 
 ##### Text the user types, and the placeholder
 
@@ -430,7 +435,7 @@ The placeholder uses these same properties, so it always matches the typed text 
 | `valueFontStyle` | `Font?` | `nil` | A whole font. When set, the three properties below are ignored |
 | `valueFontName` | `String` | `EDTSFont.Klik.B2.Regular.fontName` | Font name |
 | `valueFontWeight` | `FontWeight?` | `nil` | Weight applied to the font. `nil` keeps the weight of the font name |
-| `valueFontSize` | `CGFloat` | `EDTSFont.Klik.B2.Regular.fontSize` | Font size |
+| `valueFontSize` | `Double` | `EDTSFont.Klik.B2.Regular.fontSize` | Font size |
 
 ##### Support message
 
@@ -439,7 +444,7 @@ The placeholder uses these same properties, so it always matches the typed text 
 | `supportFontStyle` | `Font?` | `nil` | A whole font. When set, the three properties below are ignored |
 | `supportFontName` | `String` | `EDTSFont.Klik.B4.Regular.fontName` | Font name |
 | `supportFontWeight` | `FontWeight?` | `nil` | Weight applied to the font. `nil` keeps the weight of the font name |
-| `supportFontSize` | `CGFloat` | `EDTSFont.Klik.B4.Regular.fontSize` | Font size |
+| `supportFontSize` | `Double` | `EDTSFont.Klik.B4.Regular.fontSize` | Font size |
 
 ##### Counter
 
@@ -448,21 +453,21 @@ The placeholder uses these same properties, so it always matches the typed text 
 | `counterFontStyle` | `Font?` | `nil` | A whole font. When set, the three properties below are ignored |
 | `counterFontName` | `String` | `EDTSFont.Klik.B4.Regular.fontName` | Font name |
 | `counterFontWeight` | `FontWeight?` | `nil` | Weight applied to the font. `nil` keeps the weight of the font name |
-| `counterFontSize` | `CGFloat` | `EDTSFont.Klik.B4.Regular.fontSize` | Font size |
+| `counterFontSize` | `Double` | `EDTSFont.Klik.B4.Regular.fontSize` | Font size |
 
 #### Dimensions
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `cornerRadius` | `CGFloat` | `4` | Corner radius of the field |
-| `paddingTop` | `CGFloat` | `12` | Space between the border and the content, at the top |
-| `paddingBottom` | `CGFloat` | `12` | Space between the border and the content, at the bottom |
-| `paddingLeading` | `CGFloat` | `12` | Space between the border and the content, at the start |
-| `paddingTrailing` | `CGFloat` | `12` | Space between the border and the content, at the end |
-| `iconSize` | `CGFloat` | `24` | Width and height of icons |
-| `iconSpacing` | `CGFloat` | `8` | Space between an icon and the text |
-| `labelSpacing` | `CGFloat` | `8` | Space between the title and the value |
-| `supportSpacing` | `CGFloat` | `4` | Space between the field and the support message or counter |
+| `cornerRadius` | `Double` | `4` | Corner radius of the field |
+| `paddingTop` | `Double` | `12` | Space between the border and the content, at the top |
+| `paddingBottom` | `Double` | `12` | Space between the border and the content, at the bottom |
+| `paddingLeading` | `Double` | `12` | Space between the border and the content, at the start |
+| `paddingTrailing` | `Double` | `12` | Space between the border and the content, at the end |
+| `iconSize` | `Double` | `24` | Width and height of icons |
+| `iconSpacing` | `Double` | `8` | Space between an icon and the text |
+| `labelSpacing` | `Double` | `8` | Space between the title and the value |
+| `supportSpacing` | `Double` | `4` | Space between the field and the support message or counter |
 
 The value line is at least 20pt tall, and grows to fit a larger value font.
 
@@ -477,7 +482,7 @@ The value line is at least 20pt tall, and grows to fit a larger value font.
 | `state` is `.error` and the field is focused | The error colors stay. The error state is only cleared by your code |
 | Field is empty | The placeholder is shown, in the value font and the placeholder color |
 | `counterMax` is set and the text gets longer | The text is cut to `counterMax` characters, and the counter shows `count/counterMax` |
-| `isClearable` and the field has text | The clear icon is shown. Tapping it empties `text` |
+| `isClearable` and the field has text | The clear icon fades and scales in. Tapping it empties `text`, with no press effect, and the icon fades and scales out |
 | `isPassword` and the eye icon is tapped | The text switches between hidden and visible. A focused field stays focused |
 | Tappable icon is tapped | Its `onIconLeadingTap` or `onIconTrailingTap` is called |
 | User taps the keyboard's return key | `onSubmit` is called |
@@ -507,8 +512,8 @@ These animations are fixed and can't be configured.
 | Phase | Trigger | Animation | Duration | Notes |
 |---|---|---|---|---|
 | State change | The state changes, for example on focus or error | Ease in-out | 0.25s | The background, border, and text colors fade to the new state |
-| Clear button | The field becomes empty or gets text | Ease in-out | 0.2s | The clear icon fades in and out |
-| Icon press | A tappable icon is pressed | None | — | A circle appears behind the icon while it is held |
+| Clear button | The field becomes empty or gets text | Ease in-out | 0.2s | The clear icon fades (opacity 0 to 1) and scales (50% to 100%), and reverses when hiding |
+| Icon press | A tappable icon other than the clear button is pressed | None | — | A circle appears behind the icon while it is held |
 
 ---
 

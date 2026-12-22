@@ -435,8 +435,10 @@ public struct EDTSTextField: View {
                 Image("ic_error", bundle: .edtsDS),
                 color: style.clearIconTintColor,
                 accessibilityLabel: "Clear text",
+                pressColor: .clear, // no press feedback
                 action: { text = "" }
             )
+            .scaleEffect(text.isEmpty ? 0.5 : 1)
             .opacity(text.isEmpty ? 0 : 1)
             .allowsHitTesting(!text.isEmpty)
             .animation(.easeInOut(duration: 0.2), value: text.isEmpty)
@@ -451,6 +453,7 @@ public struct EDTSTextField: View {
     private func iconView(_ image: Image,
                           color: Color,
                           accessibilityLabel: String? = nil,
+                          pressColor: Color? = nil,
                           action: (() -> Void)?) -> some View {
         let icon = image
             .renderingMode(.template)
@@ -462,7 +465,7 @@ public struct EDTSTextField: View {
         if let action {
             Button(action: action) { icon }
                 .buttonStyle(EDTSTextFieldIconButtonStyle(size: style.iconSize,
-                                                          color: style.iconPressColor))
+                                                          color: pressColor ?? style.iconPressColor))
                 .accessibilityLabel(accessibilityLabel ?? "")
         } else {
             icon.accessibilityHidden(true)
@@ -550,7 +553,8 @@ private struct EDTSTextFieldPreviewHost: View {
                     text: $bio,
                     title: "Bio",
                     placeholder: "Ceritakan tentang kamu",
-                    counterMax: 50
+                    counterMax: 50,
+                    isClearable: true
                 )
 
                 EDTSTextField(
