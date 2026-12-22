@@ -61,11 +61,11 @@ public struct EDTSCircularLoading: View {
     private let stretchRotationDuration: Double = 2.4
     private let stretchSweepDuration: Double = 1.33
     private let fixedRotationDuration: Double = 1.0
-    private let fixedSweepFraction: CGFloat = 0.25
+    private let fixedSweepFraction: Double = 0.25
     private let doubleArcRotationDuration: Double = 1.4
-    private let doubleArcSweepFraction: CGFloat = 0.75
+    private let doubleArcSweepFraction: Double = 0.75
 
-    @State private var displayedRatio: CGFloat = 0
+    @State private var displayedRatio: Double = 0
     @State private var startDate = Date()
 
     public init(
@@ -147,13 +147,13 @@ public struct EDTSCircularLoading: View {
 
     // MARK: Progress
 
-    private var calculateRatio: CGFloat {
+    private var calculateRatio: Double {
         guard maxValue > 0 else { return 0 }
         let clamped = min(max(value, 0), maxValue)
         return min(max(clamped / maxValue, 0), 1)
     }
 
-    private func updateDisplayedRatio(to target: CGFloat) {
+    private func updateDisplayedRatio(to target: Double) {
         if isIntermittentState {
             displayedRatio = target
         } else {
@@ -199,8 +199,8 @@ public struct EDTSCircularLoading: View {
     // MARK: Ring state
 
     private struct RingState {
-        var start: CGFloat = 0
-        var end: CGFloat = 0
+        var start: Double = 0
+        var end: Double = 0
         var outerRotation: Angle = .zero
         var innerRotation: Angle = .zero
         var isDoubleArc = false
@@ -245,20 +245,20 @@ public struct EDTSCircularLoading: View {
     // MARK: Geometry
 
     private struct Geometry {
-        let diameter: CGFloat
-        let thickness: CGFloat
-        let paddingTop: CGFloat
-        let paddingBottom: CGFloat
-        let gap: CGFloat
+        let diameter: Double
+        let thickness: Double
+        let paddingTop: Double
+        let paddingBottom: Double
+        let gap: Double
 
-        var radius: CGFloat { max(diameter - thickness, 0) / 2 }
-        var outerEdge: CGFloat { radius + thickness / 2 }
-        var innerEdge: CGFloat { radius - thickness / 2 }
-        private var fillOuterEdge: CGFloat { outerEdge - paddingTop }
-        private var fillInnerEdge: CGFloat { innerEdge + paddingBottom }
-        var fillThickness: CGFloat { max(fillOuterEdge - fillInnerEdge, 0) }
-        var fillRadius: CGFloat { (fillOuterEdge + fillInnerEdge) / 2 }
-        var doubleArcInnerRadius: CGFloat { radius - thickness - gap }
+        var radius: Double { max(diameter - thickness, 0) / 2 }
+        var outerEdge: Double { radius + thickness / 2 }
+        var innerEdge: Double { radius - thickness / 2 }
+        private var fillOuterEdge: Double { outerEdge - paddingTop }
+        private var fillInnerEdge: Double { innerEdge + paddingBottom }
+        var fillThickness: Double { max(fillOuterEdge - fillInnerEdge, 0) }
+        var fillRadius: Double { (fillOuterEdge + fillInnerEdge) / 2 }
+        var doubleArcInnerRadius: Double { radius - thickness - gap }
     }
 
     private var geometry: Geometry {
@@ -318,10 +318,10 @@ public struct EDTSCircularLoading: View {
 
     private func arc(
         fill: EDTSRingFill,
-        radius: CGFloat,
-        lineWidth: CGFloat,
-        start: CGFloat,
-        end: CGFloat,
+        radius: Double,
+        lineWidth: Double,
+        start: Double,
+        end: Double,
         rotation: Angle,
         capCompensated: Bool = false
     ) -> some View {
@@ -387,15 +387,15 @@ public struct EDTSCircularLoading: View {
 // MARK: - Shapes
 
 private struct EDTSRingArc: Shape {
-    public var radius: CGFloat
-    public var lineWidth: CGFloat
+    public var radius: Double
+    public var lineWidth: Double
     public var lineCap: CGLineCap
-    public var start: CGFloat = 0
-    public var end: CGFloat = 1
+    public var start: Double = 0
+    public var end: Double = 1
     public var rotation: Angle = .zero
     public var capCompensated: Bool = false
 
-    public var animatableData: AnimatablePair<CGFloat, CGFloat> {
+    public var animatableData: AnimatablePair<Double, Double> {
         get { AnimatablePair(start, end) }
         set {
             start = newValue.first
@@ -441,7 +441,7 @@ private struct EDTSRingArc: Shape {
 // MARK: - Helpers
 
 private struct EDTSRingBand: Shape {
-    var innerRadius: CGFloat
+    var innerRadius: Double
 
     public func path(in rect: CGRect) -> Path {
         var path = Path()
@@ -458,10 +458,10 @@ private struct EDTSRingBand: Shape {
 public struct EDTSRingShadow {
     public var color: Color?
     public var opacity: Double
-    public var radius: CGFloat
+    public var radius: Double
     public var offset: CGSize
 
-    public init(color: Color? = nil, opacity: Double, radius: CGFloat, offset: CGSize = .zero) {
+    public init(color: Color? = nil, opacity: Double, radius: Double, offset: CGSize = .zero) {
         self.color = color
         self.opacity = opacity
         self.radius = radius
@@ -484,7 +484,7 @@ public struct EDTSRingShadow {
 
 #Preview {
     struct Demo: View {
-        @State private var value: CGFloat = 65
+        @State private var value: Double = 65
         var body: some View {
             VStack(spacing: 24) {
                 EDTSCircularLoading(value: value)

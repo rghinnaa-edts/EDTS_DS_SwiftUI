@@ -248,13 +248,13 @@ public struct EDTSProgressTracker: View {
                         orientation: badgeColorOrientation, fallback: defaultGradient)
     }
 
-    private var resolvedTrackHeight: CGFloat { trackHeight >= 0 ? trackHeight : 6 }
-    private var resolvedLimit: CGFloat { limitValue ?? maxValue }
+    private var resolvedTrackHeight: Double { trackHeight >= 0 ? trackHeight : 6 }
+    private var resolvedLimit: Double { limitValue ?? maxValue }
     private var resolvedHasIndicator: Bool { isHasIndicator ?? !isPoinku }
     private var resolvedHasBadge: Bool { isHasBadge ?? !isPoinku }
 
     private var resolvedPadding: EdgeInsets {
-        let d: CGFloat = isPoinku ? 0 : 1
+        let d: Double = isPoinku ? 0 : 1
         return EdgeInsets(
             top: trackPaddingTop >= 0 ? trackPaddingTop : d,
             leading: trackPaddingLeading >= 0 ? trackPaddingLeading : d,
@@ -295,7 +295,7 @@ public struct EDTSProgressTracker: View {
         return [.defaultInner]
     }
 
-    private var contentHeight: CGFloat {
+    private var contentHeight: Double {
         max(resolvedTrackHeight,
             resolvedHasIndicator ? indicatorSize : 0,
             resolvedHasBadge ? badgeSize : 0)
@@ -322,7 +322,7 @@ public struct EDTSProgressTracker: View {
     
     // MARK: Intermittent
     
-    private func intermittentFill(maxBarWidth: CGFloat, pad: EdgeInsets, fullHeight: CGFloat, radius: CGFloat) -> some View {
+    private func intermittentFill(maxBarWidth: Double, pad: EdgeInsets, fullHeight: Double, radius: Double) -> some View {
         TimelineView(.animation) { context in
             let range = intermittentRange(elapsed: context.date.timeIntervalSince(intermittentStart))
             setupBgColor(resolvedFill, radius: radius)
@@ -335,21 +335,21 @@ public struct EDTSProgressTracker: View {
         .onAppear { intermittentStart = Date() }
     }
 
-    private func intermittentRange(elapsed t: Double) -> (start: CGFloat, end: CGFloat) {
+    private func intermittentRange(elapsed t: Double) -> (start: Double, end: Double) {
         switch intermittentAnimationType {
         case .stretch:
             let phase = intermittentAnimationDuration
             let p = t.truncatingRemainder(dividingBy: phase * 2)
             if p < phase {
-                return (0, CGFloat(edtsEaseInOut(p / phase)))
+                return (0, Double(edtsEaseInOut(p / phase)))
             } else {
-                return (CGFloat(edtsEaseInOut((p - phase) / phase)), 1)
+                return (Double(edtsEaseInOut((p - phase) / phase)), 1)
             }
         case .fixed:
             let total = intermittentAnimationDuration * 3
             let barFraction = 1.0 / 3.0
             let s = (t.truncatingRemainder(dividingBy: total) / total) * (1 + barFraction)
-            return (CGFloat(max(s - barFraction, 0)), CGFloat(min(s, 1)))
+            return (Double(max(s - barFraction, 0)), Double(min(s, 1)))
         case .doubleArc:
             return (0, 0)
         }
@@ -379,14 +379,14 @@ public struct EDTSProgressTracker: View {
     
     // MARK: Setup and Styling
     
-    private func setupBgColor(_ fill: EDTSTrackFill, radius: CGFloat) -> some View {
+    private func setupBgColor(_ fill: EDTSTrackFill, radius: Double) -> some View {
         RoundedRectangle(cornerRadius: radius).fill(fill.shapeStyle)
     }
     
     // MARK: Layers
     
     @ViewBuilder
-    private func progressTracker(width: CGFloat) -> some View {
+    private func progressTracker(width: Double) -> some View {
         let pad = resolvedPadding
         let height = resolvedTrackHeight
         let fullHeight = max(height - pad.top - pad.bottom, 0)
@@ -426,7 +426,7 @@ public struct EDTSProgressTracker: View {
         .overlay(alignment: .trailing) { badge }
     }
 
-    private func regularFill(pad: EdgeInsets, fullHeight: CGFloat, radius: CGFloat) -> some View {
+    private func regularFill(pad: EdgeInsets, fullHeight: Double, radius: Double) -> some View {
         setupBgColor(resolvedFill, radius: radius)
             .frame(width: model.fillWidth, height: fullHeight)
             .animation(model.fillAnimation, value: model.fillWidth)
@@ -439,7 +439,7 @@ public struct EDTSProgressTracker: View {
 
     // MARK: Indicator
     @ViewBuilder
-    private func indicator(pad: EdgeInsets, fullHeight: CGFloat) -> some View {
+    private func indicator(pad: EdgeInsets, fullHeight: Double) -> some View {
         if resolvedHasIndicator {
             let edge = pad.leading + model.fillWidth
             let x = model.indicatorAtEnd
@@ -496,27 +496,27 @@ public struct EDTSProgressTracker: View {
 final class EDTSProgressTrackerModel: ObservableObject {
 
     struct Config: Equatable {
-        var maxValue: CGFloat = 100
-        var limitValue: CGFloat = 100
+        var maxValue: Double = 100
+        var limitValue: Double = 100
         var hasIndicator = false
-        var indicatorSize: CGFloat = 8
+        var indicatorSize: Double = 8
         var hasBadge = false
-        var leadingPadding: CGFloat = 0
-        var trailingPadding: CGFloat = 0
+        var leadingPadding: Double = 0
+        var trailingPadding: Double = 0
         var isLoading = false
         var hasCustomBadgeLabel = false
     }
 
     // MARK: Render state
     
-    @Published private(set) var fillWidth: CGFloat = 0
+    @Published private(set) var fillWidth: Double = 0
     @Published private(set) var fillOpacity: Double = 1
     @Published private(set) var isFillHidden = false
     @Published private(set) var isFullTrackVisible = false
     @Published private(set) var showsIndicator = false
     @Published private(set) var indicatorAtEnd = false
     @Published private(set) var isBadgeVisible = false
-    @Published private(set) var badgeScale: CGFloat = 1
+    @Published private(set) var badgeScale: Double = 1
     @Published private(set) var badgeText = "x1"
 
     @Published private(set) var fillAnimation: Animation?
@@ -536,11 +536,11 @@ final class EDTSProgressTrackerModel: ObservableObject {
     
     private var config = Config()
     private var hasConfigured = false
-    private var trackWidth: CGFloat = 0
-    private var value: CGFloat = 0
+    private var trackWidth: Double = 0
+    private var value: Double = 0
     private var lapCount = 0
-    private var lastProcessedValue: CGFloat = 0
-    private var pendingValue: CGFloat?
+    private var lastProcessedValue: Double = 0
+    private var pendingValue: Double?
     private var isUserInputSpam = false
     private var wasAtMaxValue = false
     private var isIndicatorVisible = false
@@ -555,9 +555,9 @@ final class EDTSProgressTrackerModel: ObservableObject {
 
     // MARK: Derived
     
-    private var minWidth: CGFloat { config.hasIndicator ? config.indicatorSize / 2 + 1 : 0 }
-    private var fillMaxWidth: CGFloat { max(trackWidth - config.leadingPadding - config.trailingPadding, 0) }
-    private var effectiveLimit: CGFloat { config.isLoading ? config.maxValue : config.limitValue }
+    private var minWidth: Double { config.hasIndicator ? config.indicatorSize / 2 + 1 : 0 }
+    private var fillMaxWidth: Double { max(trackWidth - config.leadingPadding - config.trailingPadding, 0) }
+    private var effectiveLimit: Double { config.isLoading ? config.maxValue : config.limitValue }
 
     // MARK: - Inputs from the view
     
@@ -578,7 +578,7 @@ final class EDTSProgressTrackerModel: ObservableObject {
         if new.hasBadge != old.hasBadge || new.maxValue != old.maxValue { setupBadge() }
     }
 
-    func setTrackWidth(_ width: CGFloat) {
+    func setTrackWidth(_ width: Double) {
         let old = trackWidth
         trackWidth = width
 
@@ -590,7 +590,7 @@ final class EDTSProgressTrackerModel: ObservableObject {
         }
     }
 
-    func setValue(_ newValue: CGFloat) {
+    func setValue(_ newValue: Double) {
         value = min(newValue, effectiveLimit)
         calculateValue()
     }
@@ -601,7 +601,7 @@ final class EDTSProgressTrackerModel: ObservableObject {
 
     // MARK: - State setters
     
-    private func setFillWidth(_ width: CGFloat, animated: Bool) {
+    private func setFillWidth(_ width: Double, animated: Bool) {
         fillAnimation = animated ? .easeInOut(duration: fillAnimationDuration) : nil
         fillWidth = width
     }
@@ -733,7 +733,7 @@ final class EDTSProgressTrackerModel: ObservableObject {
 
     // MARK: Loading mode (interruptible, single lap)
     
-    private func processLoadingValue(_ targetValue: CGFloat) {
+    private func processLoadingValue(_ targetValue: Double) {
         let maxValue = config.maxValue
         guard maxValue > 0 else { return }
         guard trackWidth > 0 else { needsProcessAfterLayout = true; return }
@@ -754,7 +754,7 @@ final class EDTSProgressTrackerModel: ObservableObject {
         animateFillWidthInterruptible(to: target, isAtMax: isAtMax)
     }
 
-    private func animateFillWidthInterruptible(to target: CGFloat, isAtMax: Bool) {
+    private func animateFillWidthInterruptible(to target: Double, isAtMax: Bool) {
         loadingToken &+= 1
         let token = loadingToken
 
@@ -789,7 +789,7 @@ final class EDTSProgressTrackerModel: ObservableObject {
 
     // MARK: Standard mode (laps, queue)
     
-    private func processValue(_ targetValue: CGFloat, compressed: Bool) {
+    private func processValue(_ targetValue: Double, compressed: Bool) {
         let maxValue = config.maxValue
         guard maxValue > 0 else { return }
         guard trackWidth > 0 else { needsProcessAfterLayout = true; return }
@@ -804,7 +804,7 @@ final class EDTSProgressTrackerModel: ObservableObject {
         let isAtMax = capped > 0 && capped.truncatingRemainder(dividingBy: maxValue) == 0
 
         let newLapCount = isAtMax ? Int(ratio) - 1 : Int(ratio)
-        let newCycleRatio: CGFloat = isAtMax ? 1.0 : ratio - CGFloat(Int(ratio))
+        let newCycleRatio: Double = isAtMax ? 1.0 : ratio - Double(Int(ratio))
         let finalDisplayLaps = isAtMax ? newLapCount + 1 : newLapCount
 
         let minW = minWidth, maxW = fillMaxWidth
@@ -862,7 +862,7 @@ final class EDTSProgressTrackerModel: ObservableObject {
 
     // MARK: Lap steps
     
-    private func runFinishedLapAnimation(maxWidth: CGFloat, displayLaps: Int, isFirstLap: Bool, gen: Int) async {
+    private func runFinishedLapAnimation(maxWidth: Double, displayLaps: Int, isFirstLap: Bool, gen: Int) async {
         if isFillHidden { setFillWidth(0, animated: false) }
         isFillHidden = false
         setFillOpacity(1, animated: false)
@@ -876,7 +876,7 @@ final class EDTSProgressTrackerModel: ObservableObject {
         _ = await pause(0.3, gen: gen)
     }
 
-    private func runPartialLapAnimation(targetWidth: CGFloat, displayLaps: Int, gen: Int) async {
+    private func runPartialLapAnimation(targetWidth: Double, displayLaps: Int, gen: Int) async {
         if isFillHidden {
             setFillWidth(0, animated: false)
             isFillHidden = false
@@ -888,7 +888,7 @@ final class EDTSProgressTrackerModel: ObservableObject {
         _ = await animateFillWidthToTargetValue(targetWidth, showIndicatorAfter: true, gen: gen)
     }
 
-    private func runLapHandoverAnimation(maxWidth: CGFloat, displayLaps: Int, gen: Int) async {
+    private func runLapHandoverAnimation(maxWidth: Double, displayLaps: Int, gen: Int) async {
         isFullTrackVisible = true
         setFillWidth(maxWidth, animated: false)
         isFillHidden = false
@@ -913,7 +913,7 @@ final class EDTSProgressTrackerModel: ObservableObject {
 
     // MARK: Decrease
     
-    private func lapState(for v: CGFloat) -> (lap: Int, ratio: CGFloat) {
+    private func lapState(for v: Double) -> (lap: Int, ratio: Double) {
         let maxValue = config.maxValue
         guard v > 0, maxValue > 0 else { return (1, 0) }
         let full = Int(v / maxValue)
@@ -921,8 +921,8 @@ final class EDTSProgressTrackerModel: ObservableObject {
         return rem == 0 ? (full, 1) : (full + 1, rem / maxValue)
     }
 
-    private func enqueueDecrease(from oldValue: CGFloat, to newValue: CGFloat,
-                                 maxWidth: CGFloat, minWidth: CGFloat, isSpam: Bool) {
+    private func enqueueDecrease(from oldValue: Double, to newValue: Double,
+                                 maxWidth: Double, minWidth: Double, isSpam: Bool) {
         let old = lapState(for: oldValue)
         let new = lapState(for: newValue)
         let finalDisplayLaps = new.ratio == 1 ? new.lap : new.lap - 1
@@ -953,7 +953,7 @@ final class EDTSProgressTrackerModel: ObservableObject {
     // MARK: Fill animations
     
     @discardableResult
-    private func animateFillWidthToMaxValue(maxWidth: CGFloat, gen: Int) async -> Bool {
+    private func animateFillWidthToMaxValue(maxWidth: Double, gen: Int) async -> Bool {
         if config.hasIndicator && isIndicatorVisible {
             guard await animateScaleDownIndicator(gen: gen) else { return false }
         } else {
@@ -972,7 +972,7 @@ final class EDTSProgressTrackerModel: ObservableObject {
     }
 
     @discardableResult
-    private func animateFillWidthToTargetValue(_ targetWidth: CGFloat, showIndicatorAfter: Bool, gen: Int) async -> Bool {
+    private func animateFillWidthToTargetValue(_ targetWidth: Double, showIndicatorAfter: Bool, gen: Int) async -> Bool {
         if config.hasIndicator && isIndicatorVisible {
             guard await animateScaleDownIndicator(gen: gen) else { return false }
             indicatorAtEnd = false
@@ -1040,7 +1040,7 @@ final class EDTSProgressTrackerModel: ObservableObject {
         let maxValue = config.maxValue
         guard !isAnimating, !isFillHidden, !isIntermittentAnimating, maxValue > 0 else { return }
 
-        let ratio: CGFloat
+        let ratio: Double
         if lastProcessedValue <= 0 {
             ratio = 0
         } else if config.isLoading {
@@ -1049,7 +1049,7 @@ final class EDTSProgressTrackerModel: ObservableObject {
             ratio = 1
         } else {
             let r = lastProcessedValue / maxValue
-            ratio = r - CGFloat(Int(r))
+            ratio = r - Double(Int(r))
         }
 
         let width = minWidth + (fillMaxWidth - minWidth) * ratio
@@ -1061,7 +1061,7 @@ final class EDTSProgressTrackerModel: ObservableObject {
 
 #Preview {
     struct Demo: View {
-        @State private var value: CGFloat = 40
+        @State private var value: Double = 40
         @State private var intermittent = false
 
         var body: some View {
