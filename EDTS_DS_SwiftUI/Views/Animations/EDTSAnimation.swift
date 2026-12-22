@@ -259,6 +259,21 @@ private struct EDTSCardSelectedModifier: ViewModifier {
     }
 }
 
+//MARK: EaseInOut
+public func edtsEaseInOut(_ x: Double) -> Double {
+    let x1 = 0.42, y1 = 0.0, x2 = 0.58, y2 = 1.0
+    func bezier(_ t: Double, _ a: Double, _ b: Double) -> Double {
+        let mt = 1 - t
+        return 3 * mt * mt * t * a + 3 * mt * t * t * b + t * t * t
+    }
+    var lo = 0.0, hi = 1.0
+    for _ in 0..<24 {
+        let mid = (lo + hi) / 2
+        if bezier(mid, x1, x2) < x { lo = mid } else { hi = mid }
+    }
+    return bezier((lo + hi) / 2, y1, y2)
+}
+
 // MARK: - Previews
 
 private struct EDTSDemoCard: View {
