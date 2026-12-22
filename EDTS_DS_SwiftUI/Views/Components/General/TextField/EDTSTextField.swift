@@ -9,13 +9,6 @@ import SwiftUI
 
 // MARK: - State
 
-public nonisolated enum EDTSTextFieldState: String, Equatable, Sendable {
-    case `default` = "default"
-    case focus = "focus"
-    case error = "error"
-    case disabled = "disabled"
-}
-
 public struct EDTSTextFieldStateValue<Value> {
     public var `default`: Value
     public var focus: Value
@@ -36,7 +29,7 @@ public struct EDTSTextFieldStateValue<Value> {
         self.disabled = value
     }
 
-    func value(for state: EDTSTextFieldState) -> Value {
+    func value(for state: EDTSFieldState) -> Value {
         switch state {
         case .default: return self.default
         case .focus: return focus
@@ -184,7 +177,7 @@ public struct EDTSTextField: View {
     public var iconTrailing: Image?
     public var counterMax: Int?
 
-    public var state: EDTSTextFieldState
+    public var state: EDTSFieldState
     public var style: EDTSTextFieldStyle
     public var isRequired: Bool
     public var isPassword: Bool
@@ -206,7 +199,7 @@ public struct EDTSTextField: View {
 
     // MARK: Derived state
 
-    private var effectiveState: EDTSTextFieldState {
+    private var effectiveState: EDTSFieldState {
         switch state {
         case .disabled: return .disabled
         case .error: return .error
@@ -254,7 +247,7 @@ public struct EDTSTextField: View {
         iconLeading: Image? = nil,
         iconTrailing: Image? = nil,
         counterMax: Int? = nil,
-        state: EDTSTextFieldState = .default,
+        state: EDTSFieldState = .default,
         style: EDTSTextFieldStyle = .init(),
         isRequired: Bool = false,
         isPassword: Bool = false,

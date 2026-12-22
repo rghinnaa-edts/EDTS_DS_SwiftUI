@@ -23,6 +23,15 @@ public enum Position {
     case trailing
 }
 
+// MARK: - State
+
+public nonisolated enum EDTSFieldState: String, Equatable, Sendable {
+    case `default` = "default"
+    case focus = "focus"
+    case error = "error"
+    case disabled = "disabled"
+}
+
 // MARK: - Rounded Corner Shape (per-corner radius, mirrors UIRectCorner)
 
 public struct RoundedCorner: Shape {
