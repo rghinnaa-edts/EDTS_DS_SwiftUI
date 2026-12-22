@@ -4,7 +4,7 @@ The `EDTSSearchField` component is a single-line search input — it shows a sea
 
 ## Features
 
-- Search icon and clear button that can both be replaced with your own images. The clear button appears while the field is focused and has text
+- Search icon and clear button that can both be replaced with your own images. The clear button fades and scales in while the field is focused and has text
 - Border that changes color while the field is focused, with an optional active background
 - Six placeholder animations: typing, sliding, and rolling, each with an optional fixed prefix
 - `onSubmit` callback for the keyboard's search key
@@ -20,7 +20,7 @@ The `EDTSSearchField` component is a single-line search input — it shows a sea
 | Slide Top Bottom | ![Slide Top Bottom](https://res.cloudinary.com/dr6cm6n5f/image/upload/h_80,c_scale/v1794902442/WhatsApp_GIF_2026-11-17_at_15.00.03_tbydxk.gif) |
 | Slide Top Bottom Prefix | ![Slide Top Bottom Prefix](https://res.cloudinary.com/dr6cm6n5f/image/upload/h_80,c_scale/v1794902592/WhatsApp_GIF_2026-11-17_at_15.02.13_oefyue.gif) |
 | Roll | ![Roll](https://res.cloudinary.com/dr6cm6n5f/image/upload/h_80,c_scale/v1797319212/roll_textfield_oh6j9e.gif) |
-| Roll Prefix | ![Roll Prefix](https://res.cloudinary.com/dr6cm6n5f/image/upload/h_80,c_scale/v1797319212/roll_prefix_textfield_eodt0i.gif) | |
+| Roll Prefix | ![Roll Prefix](https://res.cloudinary.com/dr6cm6n5f/image/upload/h_80,c_scale/v1797319212/roll_prefix_textfield_eodt0i.gif) |
 
 ---
 
@@ -303,24 +303,26 @@ The text the user types and the placeholder use the same font. The font is chose
 | `fontStyle` | `Font?` | `nil` | A whole font. When set, the three properties below are ignored |
 | `fontName` | `String` | `EDTSFont.Klik.B3.Regular.fontName` | Font name |
 | `fontWeight` | `FontWeight?` | `nil` | Weight applied to the font. `nil` keeps the weight of the font name |
-| `fontSize` | `CGFloat` | `EDTSFont.Klik.B3.Regular.fontSize` | Font size |
+| `fontSize` | `Double` | `EDTSFont.Klik.B3.Regular.fontSize` | Font size |
 
 #### Dimensions
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `borderWidth` | `CGFloat` | `1` | Border thickness |
-| `iconSize` | `CGFloat` | `24` | Width and height of the leading icon |
-| `btnClearSize` | `CGFloat` | `20` | Width and height of the clear button |
-| `contentSpacing` | `CGFloat` | `8` | Space between the leading icon, the text, and the clear button |
-| `height` | `CGFloat` | `36` | Minimum height of the field |
-| `cornerRadius` | `CGFloat` | `8` | Corner radius of the field |
-| `paddingTop` | `CGFloat` | `8` | Space between the border and the content, at the top |
-| `paddingBottom` | `CGFloat` | `8` | Space between the border and the content, at the bottom |
-| `paddingLeading` | `CGFloat` | `8` | Space between the border and the content, at the start |
-| `paddingTrailing` | `CGFloat` | `8` | Space between the border and the content, at the end |
+| `borderWidth` | `Double` | `1` | Border thickness |
+| `iconSize` | `Double` | `24` | Width and height of the leading icon |
+| `btnClearSize` | `Double` | `20` | Width and height of the clear button |
+| `contentSpacing` | `Double` | `8` | Space between the leading icon, the text, and the clear button |
+| `height` | `Double` | `36` | Minimum height of the field |
+| `cornerRadius` | `Double` | `8` | Corner radius of the field |
+| `paddingTop` | `Double` | `8` | Space between the border and the content, at the top |
+| `paddingBottom` | `Double` | `8` | Space between the border and the content, at the bottom |
+| `paddingLeading` | `Double` | `8` | Space between the border and the content, at the start |
+| `paddingTrailing` | `Double` | `8` | Space between the border and the content, at the end |
 
 The field is as tall as its content plus `paddingTop` and `paddingBottom`, but never shorter than `height`. With the defaults that is 40pt (24pt icon plus 8pt above and below). Set `paddingTop` and `paddingBottom` to `6` to get 36pt.
+
+The clear button's space (`btnClearSize` plus `contentSpacing`) stays reserved while the button is hidden, so the text area keeps the same width.
 
 ---
 
@@ -343,7 +345,8 @@ The field is as tall as its content plus `paddingTop` and `paddingBottom`, but n
 |---|---|
 | User taps anywhere on the field | The text field is focused and the keyboard opens |
 | Field is focused | The border changes to `borderActiveColor` and the background to `bgActiveColor` |
-| Field is focused and has text | The clear button is shown. Tapping it empties `text` |
+| Field is focused and has text | The clear button fades and scales in. Tapping it empties `text`, with no press effect |
+| Text is emptied or the field loses focus | The clear button fades and scales out |
 | Field is empty | The placeholder is shown, animated if `placeholderAnimation` is set |
 | User types | The placeholder and its animation stop |
 | User clears the field | The placeholder comes back and its animation starts over |
@@ -351,16 +354,17 @@ The field is as tall as its content plus `paddingTop` and `paddingBottom`, but n
 | User taps the keyboard's search key | `onSubmit` is called |
 | `placeholder` or `placeholderAnimation` changes | The animation restarts from the beginning |
 
-The placeholder is the field's accessibility label (with `.appendPrefix`, `.slideTopBottomPrefix`, or `.rollTopBottomPrefix` the `prefix` is read first), and the clear button is announced as "Clear text".
+The placeholder is the field's accessibility label (with `.appendPrefix`, `.slideTopBottomPrefix`, or `.rollTopBottomPrefix` the `prefix` is read first), and the clear button is announced as "Clear text". The clear button is hidden from VoiceOver while it is not shown.
 
 ---
 
 ## Animation Behavior
 
-These animations are fixed and can't be configured, apart from the speed.
+These animations are fixed and can't be configured, apart from the speed of the placeholder animations.
 
 | Phase | Trigger | Animation | Duration | Notes |
 |---|---|---|---|---|
+| Clear button | The button is shown or hidden | Ease in-out | 0.2s | Fades (opacity 0 to 1) and scales (50% to 100%), and reverses when hiding |
 | Letter reveal | The field is empty and the type is `.append`, `.appendPrefix`, `.slideTopBottom`, or `.slideTopBottomPrefix` | Step by step | `speed` per letter | Each letter is added after `speed` seconds. With a prefix type, the `prefix` stays and only the letters after it are added |
 | Hold | All letters are shown | — | 2s | The full placeholder stays before the animation starts over |
 | Letter slide | `.slideTopBottom` or `.slideTopBottomPrefix` reveals a letter | Ease out | 0.2s | The letter moves 8pt down into place while fading in |

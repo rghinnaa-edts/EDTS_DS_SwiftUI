@@ -51,7 +51,7 @@ public struct EDTSSearchFieldStyle {
     public var borderActiveColor: Color = EDTSColor.blue10
     public var iconSize: Double = 24
     public var iconTintColor: Color = EDTSColor.grey60
-    public var btnClearColor: Color = EDTSColor.grey60
+    public var btnClearColor: Color = EDTSColor.grey40
     public var btnClearSize: Double = 20
     public var contentSpacing: Double = 8
     public var height: Double = 36
@@ -69,6 +69,14 @@ public struct EDTSSearchFieldStyle {
         let custom = Font.custom(fontName, size: fontSize)
         guard let fontWeight else { return custom }
         return custom.weight(setupFontWeight(from: fontWeight.rawValue))
+    }
+}
+
+// MARK: Clear button style
+
+private struct EDTSSearchFieldNoFeedbackButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
     }
 }
 
@@ -135,13 +143,7 @@ public struct EDTSSearchField: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            if isFocused && !text.isEmpty {
-                iconView(iconTrailing ?? Image(systemName: "xmark.circle.fill"),
-                         size: style.btnClearSize,
-                         color: style.btnClearColor,
-                         action: { text = "" })
-                    .accessibilityLabel("Clear text")
-            }
+            clearButton
         }
         .padding(EdgeInsets(top: style.paddingTop,
                             leading: style.paddingLeading,
@@ -164,6 +166,30 @@ public struct EDTSSearchField: View {
                                isActive: text.isEmpty)) {
             await runPlaceholderAnimation()
         }
+    }
+    
+    // MARK: Clear Button
+    
+    private var showsClearButton: Bool {
+        isFocused && !text.isEmpty
+    }
+
+    private var clearButton: some View {
+        Button(action: { text = "" }) {
+            (iconTrailing ?? Image("ic_error", bundle: .edtsDS))
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(width: style.btnClearSize, height: style.btnClearSize)
+                .foregroundColor(style.btnClearColor)
+        }
+        .buttonStyle(EDTSSearchFieldNoFeedbackButtonStyle())
+        .scaleEffect(showsClearButton ? 1 : 0.5)
+        .opacity(showsClearButton ? 1 : 0)
+        .allowsHitTesting(showsClearButton)
+        .accessibilityLabel("Clear text")
+        .accessibilityHidden(!showsClearButton)
+        .animation(.easeInOut(duration: 0.2), value: showsClearButton)
     }
 
     // MARK: Icons
