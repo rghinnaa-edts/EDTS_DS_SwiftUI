@@ -7,7 +7,106 @@
 
 import SwiftUI
 
-// MARK: - Orientation
+extension View {
+    // MARK: - Gradient Background
+    
+    public func gradientBackground(
+        _ gradient: [Color],
+        orientation: Orientation = .horizontal,
+        cornerRadius: CGFloat = 0,
+        corners: UIRectCorner = .allCorners,
+        borderWidth: CGFloat = 0,
+        borderColor: Color? = nil
+    ) -> some View {
+        modifier(
+            GradientBackgroundModifier(
+                gradient: gradient,
+                orientation: orientation,
+                cornerRadius: cornerRadius,
+                corners: corners,
+                borderWidth: borderWidth,
+                borderColor: borderColor
+            )
+        )
+    }
+
+    // MARK: - Circular clip
+
+    public func applyCircular() -> some View {
+        clipShape(Circle())
+    }
+
+    // MARK: - Grayscale
+
+    public func applyGrayscale(_ isGrayscale: Bool) -> some View {
+        grayscale(isGrayscale ? 1.0 : 0.0)
+    }
+    
+    // MARK: - Ripple Animation
+    
+    public func rippleEffect(
+        color: Color = Color.black.opacity(0.12),
+        cornerRadius: CGFloat = 0,
+        onTap: (() -> Void)? = nil
+    ) -> some View {
+        modifier(RippleModifier(color: color, cornerRadius: cornerRadius, onTap: onTap))
+    }
+    
+    // MARK: - Circular Ripple Animation
+    
+    public func circularRippleEffect(
+        size: CGFloat = 32,
+        color: Color = Color.black.opacity(0.22),
+        centerX: CGFloat? = nil,
+        isEnabled: Bool = true,
+        onTap: (() -> Void)? = nil
+    ) -> some View {
+        modifier(CircularRippleButtonModifier(size: size, color: color, centerX: centerX, isEnabled: isEnabled, onTap: onTap))
+    }
+    
+    // MARK: - On Change Extension for lower iOS version
+    
+    @ViewBuilder
+    public func edtsOnChange<V: Equatable>(of value: V, perform action: @escaping (V) -> Void) -> some View {
+        if #available(iOS 17.0, *) {
+            self.onChange(of: value, initial: true) { _, newValue in action(newValue) }
+        } else {
+            self.onChange(of: value) { action($0) }
+                .onAppear { action(value) }
+        }
+    }
+    
+    // MARK: - Coupon Shape Background
+    
+    public func couponBackground(
+        notchRadius: CGFloat = 8,
+        notchPosition: CGFloat,
+        cornerRadius: CGFloat = 12,
+        fill: Color = Color(.systemBackground)
+    ) -> some View {
+        let shape = CouponShape(notchRadius: notchRadius, notchPosition: notchPosition, cornerRadius: cornerRadius)
+        return self
+            .background(shape.fill(fill))
+            .clipShape(shape)
+    }
+    
+    //MARK: Circular Shadow
+    @ViewBuilder
+    func edtsCircularShadow(_ shadow: EDTSRingShadow?) -> some View {
+        if let shadow, shadow.opacity > 0 {
+            self.shadow(
+                color: (shadow.color ?? EDTSColor.black).opacity(shadow.opacity),
+                radius: shadow.radius,
+                x: shadow.offset.width,
+                y: shadow.offset.height
+            )
+        } else {
+            self
+        }
+    }
+}
+
+// MARK: - Enum
 
 public enum Orientation: String {
     case horizontal = "horizontal"
@@ -23,7 +122,43 @@ public enum Position {
     case trailing
 }
 
-// MARK: - State
+public enum EDTSIntermittentAnimationType {
+    case stretch
+    case fixed
+    case doubleArc
+}
+
+public enum EDTSGradientOrientation {
+    case horizontal
+    case vertical
+    case diagonalUp
+    case diagonalDown
+    
+    var unitPoints: (start: UnitPoint, end: UnitPoint) {
+        switch self {
+        case .horizontal: return (UnitPoint(x: 0, y: 0.5), UnitPoint(x: 1, y: 0.5))
+        case .vertical:   return (UnitPoint(x: 0.5, y: 0), UnitPoint(x: 0.5, y: 1))
+        case .diagonalUp: return Self.diagonal(angleDegrees: 10)
+        case .diagonalDown:
+            let p = Self.diagonal(angleDegrees: 170)
+            return (p.end, p.start)
+        }
+    }
+
+    private static func diagonal(angleDegrees: CGFloat) -> (start: UnitPoint, end: UnitPoint) {
+        let r = angleDegrees * .pi / 180
+        let dx = cos(r), dy = -sin(r)
+        let scale = min(0.5 / max(abs(dx), 0.0001), 0.5 / max(abs(dy), 0.0001))
+        return (UnitPoint(x: 0.5 - dx * scale, y: 0.5 - dy * scale),
+                UnitPoint(x: 0.5 + dx * scale, y: 0.5 + dy * scale))
+    }
+}
+
+public enum EDTSSelectionDisplayMode: Equatable {
+    case vertical
+    case horizontal
+    case spanGrid(Int)
+}
 
 public nonisolated enum EDTSFieldState: String, Equatable, Sendable {
     case `default` = "default"
@@ -146,57 +281,8 @@ public struct GradientBackgroundModifier: ViewModifier {
     }
 }
 
-extension View {
-    public func gradientBackground(
-        _ gradient: [Color],
-        orientation: Orientation = .horizontal,
-        cornerRadius: CGFloat = 0,
-        corners: UIRectCorner = .allCorners,
-        borderWidth: CGFloat = 0,
-        borderColor: Color? = nil
-    ) -> some View {
-        modifier(
-            GradientBackgroundModifier(
-                gradient: gradient,
-                orientation: orientation,
-                cornerRadius: cornerRadius,
-                corners: corners,
-                borderWidth: borderWidth,
-                borderColor: borderColor
-            )
-        )
-    }
-
-    // MARK: - Circular clip
-
-    public func applyCircular() -> some View {
-        clipShape(Circle())
-    }
-
-    // MARK: - Grayscale
-
-    public func applyGrayscale(_ isGrayscale: Bool) -> some View {
-        grayscale(isGrayscale ? 1.0 : 0.0)
-    }
-    
-    public func rippleEffect(
-        color: Color = Color.black.opacity(0.12),
-        cornerRadius: CGFloat = 0,
-        onTap: (() -> Void)? = nil
-    ) -> some View {
-        modifier(RippleModifier(color: color, cornerRadius: cornerRadius, onTap: onTap))
-    }
-    
-    public func circularRippleEffect(
-        size: CGFloat = 32,
-        color: Color = Color.black.opacity(0.22),
-        trigger: Binding<Bool>? = nil
-    ) -> some View {
-        modifier(CircularRippleModifier(size: size, color: color, trigger: trigger))
-    }
-}
-
 // MARK: - Ripple Animation
+
 private struct RippleInstance: Identifiable {
     let id = UUID()
     let point: CGPoint
@@ -325,84 +411,10 @@ private struct RippleShapeView: View {
     }
 }
 
-// MARK: - Circular Ripple
+// MARK: - Circular Ripple Animation
+
 private struct CircularRippleInstance: Identifiable {
     let id = UUID()
-}
-
-public struct CircularRippleModifier: ViewModifier {
-    var size: CGFloat = 32
-    var color: Color = Color.black.opacity(0.22)
-    var trigger: Binding<Bool>? = nil
-
-    @State private var ripples: [CircularRippleInstance] = []
-    @State private var isRippleActive: Bool = false
-    @State private var activeRippleID: UUID?
-    @State private var releasedRippleIDs: Set<UUID> = []
-    @State private var rippleStartTime: Date?
-
-    private let growDuration: Double = 0.40
-
-    public func body(content: Content) -> some View {
-        content
-            .overlay(
-                ZStack {
-                    ForEach(ripples) { ripple in
-                        CircularRippleShapeView(
-                            color: color,
-                            size: size,
-                            isReleased: releasedRippleIDs.contains(ripple.id),
-                            onFadeOutComplete: {
-                                ripples.removeAll { $0.id == ripple.id }
-                                releasedRippleIDs.remove(ripple.id)
-                            }
-                        )
-                    }
-                }
-                .allowsHitTesting(false)
-            )
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { _ in
-                        guard !isRippleActive else { return }
-                        isRippleActive = true
-                        addRipple()
-                    }
-                    .onEnded { _ in
-                        releaseRipple()
-                    },
-                including: trigger == nil ? .all : .none
-            )
-            .onChange(of: trigger?.wrappedValue ?? false) { isPressed in
-                guard trigger != nil else { return }
-                if isPressed {
-                    guard !isRippleActive else { return }
-                    isRippleActive = true
-                    addRipple()
-                } else {
-                    releaseRipple()
-                }
-            }
-    }
-
-    private func addRipple() {
-        let ripple = CircularRippleInstance()
-        ripples.append(ripple)
-        activeRippleID = ripple.id
-        rippleStartTime = Date()
-    }
-
-    private func releaseRipple() {
-        isRippleActive = false
-        if let activeRippleID {
-            let elapsed = Date().timeIntervalSince(rippleStartTime ?? Date())
-            let remaining = max(growDuration - elapsed, 0)
-            DispatchQueue.main.asyncAfter(deadline: .now() + remaining) {
-                releasedRippleIDs.insert(activeRippleID)
-            }
-        }
-        activeRippleID = nil
-    }
 }
 
 private struct CircularRippleShapeView: View {
@@ -441,7 +453,121 @@ private struct CircularRippleShapeView: View {
     }
 }
 
-// MARK: - Coupon Shape (replaces createCouponPath / applyCouponBackground)
+public struct CircularRipplePressStyle: ButtonStyle {
+    let size: CGFloat
+    let color: Color
+    let centerX: CGFloat?
+    let isEnabled: Bool
+
+    public init(
+        size: CGFloat = 32,
+        color: Color = Color.black.opacity(0.22),
+        centerX: CGFloat? = nil,
+        isEnabled: Bool = true
+    ) {
+        self.size = size
+        self.color = color
+        self.centerX = centerX
+        self.isEnabled = isEnabled
+    }
+
+    public func makeBody(configuration: Configuration) -> some View {
+        CircularRippleButtonBody(
+            configuration: configuration,
+            size: size,
+            color: color,
+            centerX: centerX,
+            isEnabled: isEnabled
+        )
+    }
+}
+
+private struct CircularRippleButtonBody: View {
+    let configuration: ButtonStyle.Configuration
+    let size: CGFloat
+    let color: Color
+    let centerX: CGFloat?
+    let isEnabled: Bool
+
+    @State private var ripples: [CircularRippleInstance] = []
+    @State private var activeRippleID: UUID?
+    @State private var releasedRippleIDs: Set<UUID> = []
+    @State private var rippleStartTime: Date?
+
+    private let growDuration: Double = 0.40
+
+    var body: some View {
+        configuration.label
+            .background(
+                GeometryReader { geo in
+                    ZStack {
+                        ForEach(ripples) { ripple in
+                            CircularRippleShapeView(
+                                color: color,
+                                size: size,
+                                isReleased: releasedRippleIDs.contains(ripple.id),
+                                onFadeOutComplete: {
+                                    ripples.removeAll { $0.id == ripple.id }
+                                    releasedRippleIDs.remove(ripple.id)
+                                }
+                            )
+                            .position(x: centerX ?? geo.size.width / 2, y: geo.size.height / 2)
+                        }
+                    }
+                    .frame(width: geo.size.width, height: geo.size.height)
+                }
+                .allowsHitTesting(false)
+            )
+            .onChange(of: configuration.isPressed) { pressed in
+                guard isEnabled else { return }
+                if pressed { addRipple() } else { releaseRipple() }
+            }
+    }
+
+    private func addRipple() {
+        let ripple = CircularRippleInstance()
+        ripples.append(ripple)
+        activeRippleID = ripple.id
+        rippleStartTime = Date()
+    }
+
+    private func releaseRipple() {
+        guard let id = activeRippleID else { return }
+        let elapsed = Date().timeIntervalSince(rippleStartTime ?? Date())
+        let remaining = max(growDuration - elapsed, 0)
+        DispatchQueue.main.asyncAfter(deadline: .now() + remaining) {
+            releasedRippleIDs.insert(id)
+        }
+        activeRippleID = nil
+    }
+}
+
+public struct CircularRippleButtonModifier: ViewModifier {
+    var size: CGFloat
+    var color: Color
+    var centerX: CGFloat?
+    var isEnabled: Bool
+    var onTap: (() -> Void)?
+
+    public func body(content: Content) -> some View {
+        Button {
+            guard isEnabled else { return }
+            onTap?()
+        } label: {
+            content
+        }
+        .buttonStyle(
+            CircularRipplePressStyle(
+                size: size,
+                color: color,
+                centerX: centerX,
+                isEnabled: isEnabled
+            )
+        )
+    }
+}
+
+// MARK: - Coupon Shape Background
 
 public struct CouponShape: Shape {
     public var notchRadius: CGFloat
@@ -526,16 +652,14 @@ public struct CouponShape: Shape {
     }
 }
 
-extension View {
-    public func couponBackground(
-        notchRadius: CGFloat = 8,
-        notchPosition: CGFloat,
-        cornerRadius: CGFloat = 12,
-        fill: Color = Color(.systemBackground)
-    ) -> some View {
-        let shape = CouponShape(notchRadius: notchRadius, notchPosition: notchPosition, cornerRadius: cornerRadius)
-        return self
-            .background(shape.fill(fill))
-            .clipShape(shape)
+//MARK: Setup Background
+public func edtsResolveFill(
+    solid: Color?, start: Color?, end: Color?,
+    orientation: EDTSGradientOrientation?, fallback: EDTSRingFill
+) -> EDTSRingFill {
+    if start != nil || end != nil {
+        return .gradient(start: start ?? .clear, end: end ?? .clear, orientation: orientation ?? .horizontal)
     }
+    if let solid { return .solid(solid) }
+    return fallback
 }
