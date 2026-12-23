@@ -118,7 +118,13 @@ public struct EDTSSearchField: View {
         self.onIconLeadingTap = onIconLeadingTap
         self.onSubmit = onSubmit
     }
-    
+
+    // MARK: Derived state
+
+    private var fieldState: EDTSFieldState {
+        isFocused ? .focus : .default
+    }
+
     // MARK: Body
 
     public var body: some View {
@@ -152,11 +158,11 @@ public struct EDTSSearchField: View {
         .frame(minHeight: style.height)
         .background(
             RoundedRectangle(cornerRadius: style.cornerRadius)
-                .fill(isFocused ? style.bgActiveColor : style.bgColor)
+                .fill(fieldState == .focus ? style.bgActiveColor : style.bgColor)
         )
         .overlay(
             RoundedRectangle(cornerRadius: style.cornerRadius)
-                .stroke(isFocused ? style.borderActiveColor : style.borderColor,
+                .stroke(fieldState == .focus ? style.borderActiveColor : style.borderColor,
                         lineWidth: style.borderWidth)
         )
         .contentShape(Rectangle())

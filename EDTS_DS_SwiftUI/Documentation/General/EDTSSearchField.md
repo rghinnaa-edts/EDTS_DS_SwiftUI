@@ -87,7 +87,7 @@ EDTSSearchField(text: $query, placeholder: "Cari produk")
 
 ### Custom Icons
 
-By default the field shows the design system's search icon on the left, and a filled "x" circle as the clear button. Pass an `Image` to replace either one.
+By default the field shows the design system's search icon on the left, and the design system's `ic_error` icon as the clear button. Pass an `Image` to replace either one.
 
 ```swift
 EDTSSearchField(
@@ -247,7 +247,7 @@ init(
 | `placeholder` | `String` | `"Search"` | Hint shown while the field is empty. With a prefix type, this is the animated part that follows `prefix`. It is also the field's accessibility label |
 | `placeholderAnimation` | `EDTSSearchFieldAnimation?` | `nil` | Animates the placeholder while the field is empty. `nil` shows it as plain text |
 | `iconLeading` | `Image?` | `nil` | Icon before the text. `nil` shows the design system's search icon (`ic_search`) |
-| `iconTrailing` | `Image?` | `nil` | Image of the clear button. `nil` shows a filled "x" circle. The button still clears the text |
+| `iconTrailing` | `Image?` | `nil` | Image of the clear button. `nil` shows the design system's `ic_error` icon. The button still clears the text |
 | `style` | `EDTSSearchFieldStyle` | `.init()` | Colors, font, and dimensions |
 | `onIconLeadingTap` | `(() -> Void)?` | `nil` | Called when the leading icon is tapped. The icon is only tappable when this is set |
 | `onSubmit` | `(() -> Void)?` | `nil` | Called when the user taps the keyboard's search key |
@@ -287,7 +287,7 @@ init(
 | `borderColor` | `Color` | `EDTSColor.grey30` | Border color |
 | `borderActiveColor` | `Color` | `EDTSColor.blue10` | Border color while the field is focused |
 | `iconTintColor` | `Color` | `EDTSColor.grey60` | Tint of the leading icon |
-| `btnClearColor` | `Color` | `EDTSColor.grey60` | Tint of the clear button |
+| `btnClearColor` | `Color` | `EDTSColor.grey40` | Tint of the clear button |
 
 #### Font
 
