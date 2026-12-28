@@ -33,8 +33,8 @@ public struct EDTSButtonStepperColors {
     public var number: Color?
     public var numberBackground: Color?
     public var border: Color?
-    public var borderWidth: CGFloat?
-    public var cornerRadius: CGFloat?
+    public var borderWidth: Double?
+    public var cornerRadius: Double?
 
     public init(
         textQuantity: Color? = nil,
@@ -48,8 +48,8 @@ public struct EDTSButtonStepperColors {
         number: Color? = nil,
         numberBackground: Color? = nil,
         border: Color? = nil,
-        borderWidth: CGFloat? = nil,
-        cornerRadius: CGFloat? = nil
+        borderWidth: Double? = nil,
+        cornerRadius: Double? = nil
     ) {
         self.textQuantity = textQuantity
         self.background = background
@@ -67,37 +67,26 @@ public struct EDTSButtonStepperColors {
     }
 }
 
-// MARK: - Palette
-
-private enum Palette {
-    static let white = EDTSColor.white
-    static let blue50 = EDTSColor.blue50
-    static let grey30 = EDTSColor.grey30
-    static let grey60 = EDTSColor.grey60
-    static let grey70 = EDTSColor.grey70
-    static let disabled = EDTSColor.disabled
-}
-
 // MARK: - View
 
 public struct EDTSButtonStepper: View {
 
     private enum Metrics {
-        static let height: CGFloat = 32
-        static let stepperWidth: CGFloat = 90
-        static let buttonSize: CGFloat = 24
-        static let iconSize: CGFloat = 16
-        static let inset: CGFloat = 4
+        static let height: Double = 32
+        static let stepperWidth: Double = 90
+        static let buttonSize: Double = 24
+        static let iconSize: Double = 16
+        static let inset: Double = 4
     }
 
     @Binding private var quantity: Int
-
+    
+    private let colors: EDTSButtonStepperColors
     private let variant: StepperVariant
     private let type: StepperType
     private let quantityMultiple: Int
     private let isDisabled: Bool
     private let isPlusDisabled: Bool
-    private let colors: EDTSButtonStepperColors
 
     private let externalExpanded: Binding<Bool>?
     private let onMinus: ((Int) -> Void)?
@@ -287,20 +276,20 @@ public struct EDTSButtonStepper: View {
 
     private var isSingleType: Bool { type == .icon || type == .number }
 
-    private var borderWidth: CGFloat {
+    private var borderWidth: Double {
         if isDisabled {
             return isSingleType ? 0 : (colors.borderWidth ?? defaultBorderWidth)
         }
         return colors.borderWidth ?? defaultBorderWidth
     }
 
-    private var defaultBorderWidth: CGFloat { variant == .blue ? 0 : 1 }
+    private var defaultBorderWidth: Double { variant == .blue ? 0 : 1 }
 
     private var borderColor: Color {
         if let custom = colors.border { return custom }
         if type == .collapsible && variant == .white { return iconColor }
-        if isSingleType { return Palette.blue50 }
-        return variant == .blue ? Palette.blue50 : Palette.grey30
+        if isSingleType { return EDTSColor.blue50 }
+        return variant == .blue ? EDTSColor.blue50 : EDTSColor.grey30
     }
 
     // MARK: - Colors
@@ -308,59 +297,59 @@ public struct EDTSButtonStepper: View {
     private var isBlue: Bool { variant == .blue }
 
     private var quantityTextColor: Color {
-        if isDisabled { return isBlue ? Palette.white : Palette.grey30 }
+        if isDisabled { return isBlue ? EDTSColor.white : EDTSColor.grey30 }
         if let custom = colors.textQuantity { return custom }
-        return isBlue ? Palette.white : Palette.grey70
+        return isBlue ? EDTSColor.white : EDTSColor.grey70
     }
 
     private var backgroundColor: Color {
-        if isDisabled { return isBlue ? Palette.disabled : Palette.white }
+        if isDisabled { return isBlue ? EDTSColor.disabled : EDTSColor.white }
         if let custom = colors.background { return custom }
-        return isBlue ? Palette.blue50 : Palette.white
+        return isBlue ? EDTSColor.blue50 : EDTSColor.white
     }
 
     private var minusBackgroundColor: Color {
-        if isDisabled { return isBlue ? Palette.disabled : Palette.white }
+        if isDisabled { return isBlue ? EDTSColor.disabled : EDTSColor.white }
         if let custom = colors.minusBackground { return custom }
-        return isBlue ? Palette.blue50 : Palette.white
+        return isBlue ? EDTSColor.blue50 : EDTSColor.white
     }
 
     private var minusColor: Color {
-        if isDisabled { return isBlue ? Palette.white : Palette.disabled }
+        if isDisabled { return isBlue ? EDTSColor.white : EDTSColor.disabled }
         if let custom = colors.minus { return custom }
-        if quantity == 0 { return Palette.disabled }
-        return isBlue ? Palette.white : Palette.grey60
+        if quantity == 0 { return EDTSColor.disabled }
+        return isBlue ? EDTSColor.white : EDTSColor.grey60
     }
 
     private var plusBackgroundColor: Color {
-        if isDisabled || isPlusDisabled { return Palette.disabled }
+        if isDisabled || isPlusDisabled { return EDTSColor.disabled }
         if let custom = colors.plusBackground { return custom }
-        return isBlue ? Palette.white : Palette.blue50
+        return isBlue ? EDTSColor.white : EDTSColor.blue50
     }
 
     private var plusColor: Color {
-        if isDisabled || isPlusDisabled { return Palette.white }
+        if isDisabled || isPlusDisabled { return EDTSColor.white }
         if let custom = colors.plus { return custom }
-        return isBlue ? Palette.blue50 : Palette.white
+        return isBlue ? EDTSColor.blue50 : EDTSColor.white
     }
 
     private var iconColor: Color {
-        if isDisabled { return Palette.white }
+        if isDisabled { return EDTSColor.white }
         if let custom = colors.icon { return custom }
-        return isBlue ? Palette.white : Palette.blue50
+        return isBlue ? EDTSColor.white : EDTSColor.blue50
     }
 
     private var numberColor: Color {
-        if isDisabled { return Palette.white }
+        if isDisabled { return EDTSColor.white }
         if let custom = colors.number { return custom }
-        return isBlue ? Palette.white : Palette.blue50
+        return isBlue ? EDTSColor.white : EDTSColor.blue50
     }
 
     private var singleBackgroundColor: Color {
-        if isDisabled { return Palette.disabled }
+        if isDisabled { return EDTSColor.disabled }
         let custom = (type == .number) ? colors.numberBackground : colors.iconBackground
         if let custom { return custom }
-        return isBlue ? Palette.blue50 : Palette.white
+        return isBlue ? EDTSColor.blue50 : EDTSColor.white
     }
 
     // MARK: - Actions
