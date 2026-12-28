@@ -8,7 +8,7 @@
 - **Lap badge:** shows the completed lap count (`x1`, `x2`, ...) with a scale-in and pulse animation, or your own custom label.
 - **Trailing indicator:** a dot that follows the leading edge of the fill.
 - **Loading mode:** a simplified, interruptible single-lap fill (`isLoadingState`).
-- **Intermittent mode:** `stretch` and `fixed` looping animations for indeterminate progress.
+- **Intermittent mode:** `stretch` and `fixed` looping animations for indeterminate progress (`doubleArc` is only supported by `EDTSCircularLoading`).
 - **Solid or gradient colors:** for the track, fill, completed-lap track, indicator and badge, each with its own orientation.
 - **Shadows:** inner shadows (theme-aware defaults) and an optional drop shadow on the track.
 - **Smooth updates:** rapid value changes are debounced and animations run sequentially.
@@ -37,7 +37,7 @@
 
 ```swift
 struct ContentView: View {
-    @State private var value: CGFloat = 45
+    @State private var value: Double = 45
 
     var body: some View {
         EDTSProgressTracker(value: value, maxValue: 100)
@@ -129,9 +129,9 @@ All properties are set through the initializer. Every parameter is optional and 
 
 | Property Name | Type | Default | Description |
 | -------------- | ---- | ------- | ----------- |
-| `value` | `CGFloat` | `0` | Current progress value. Clamped to `limitValue` and triggers a debounced fill animation |
-| `maxValue` | `CGFloat` | `100` | The value that represents one full "lap" of the track |
-| `limitValue` | `CGFloat?` | `nil` (`maxValue`) | Maximum value the tracker will accept. Set above `maxValue` to enable multi-lap |
+| `value` | `Double` | `0` | Current progress value. Clamped to `limitValue` and triggers a debounced fill animation |
+| `maxValue` | `Double` | `100` | The value that represents one full "lap" of the track |
+| `limitValue` | `Double?` | `nil` (`maxValue`) | Maximum value the tracker will accept. Set above `maxValue` to enable multi-lap |
 | `isLoadingState` | `Bool` | `false` | Simplified loading mode (see Progress Behavior) |
 | `isHasIndicator` | `Bool?` | `nil` (theme-dependent) | Shows/hides the trailing indicator dot. `nil` uses the theme default |
 | `isHasBadge` | `Bool?` | `nil` (theme-dependent) | Shows/hides the lap-count badge. `nil` uses the theme default |
@@ -141,7 +141,7 @@ All properties are set through the initializer. Every parameter is optional and 
 | Property Name | Type | Default | Description |
 | -------------- | ---- | ------- | ----------- |
 | `isIntermittentState` | `Bool` | `false` | Starts/stops a continuous looping animation that ignores `value` |
-| `intermittentAnimationType` | `EDTSIntermittentAnimationType` | `.stretch` | Style of the looping animation. `.stretch` grows the fill from empty to full track width, then shrinks it back down. `.fixed` slides a fixed-width bar (1/3 of the track width) across the track |
+| `intermittentAnimationType` | `EDTSIntermittentAnimationType` | `.stretch` | Style of the looping animation. `.stretch` grows the fill from empty to full track width, then shrinks it back down. `.fixed` slides a fixed-width bar (1/3 of the track width) across the track. `.doubleArc` is meant for `EDTSCircularLoading` and does not render a looping bar here |
 
 ### Track Properties
 
@@ -151,12 +151,12 @@ All properties are set through the initializer. Every parameter is optional and 
 | `trackTintColorStart` | `Color?` | `nil` | Start color for track gradient |
 | `trackTintColorEnd` | `Color?` | `nil` | End color for track gradient |
 | `trackColorOrientation` | `EDTSGradientOrientation?` | `.horizontal` | Gradient direction for the track |
-| `trackHeight` | `CGFloat` | `-1` (`6`) | Height of the track; any negative value resolves to `6` |
-| `trackCornerRadius` | `CGFloat` | `-1` | Corner radius for track, full-track and fill; when `< 0`, corners are fully rounded (pill shape) |
-| `trackPaddingTop` | `CGFloat` | `-1` (theme-dependent) | Top inset applied to the full-track and fill; when `< 0`, uses the theme default |
-| `trackPaddingBottom` | `CGFloat` | `-1` (theme-dependent) | Bottom inset applied to the full-track and fill; when `< 0`, uses the theme default |
-| `trackPaddingLeading` | `CGFloat` | `-1` (theme-dependent) | Leading inset applied to the full-track and fill; when `< 0`, uses the theme default |
-| `trackPaddingTrailing` | `CGFloat` | `-1` (theme-dependent) | Trailing inset applied to the full-track and fill; when `< 0`, uses the theme default |
+| `trackHeight` | `Double` | `-1` (`6`) | Height of the track; any negative value resolves to `6` |
+| `trackCornerRadius` | `Double` | `-1` | Corner radius for track, full-track and fill; when `< 0`, corners are fully rounded (pill shape) |
+| `trackPaddingTop` | `Double` | `-1` (theme-dependent) | Top inset applied to the full-track and fill; when `< 0`, uses the theme default |
+| `trackPaddingBottom` | `Double` | `-1` (theme-dependent) | Bottom inset applied to the full-track and fill; when `< 0`, uses the theme default |
+| `trackPaddingLeading` | `Double` | `-1` (theme-dependent) | Leading inset applied to the full-track and fill; when `< 0`, uses the theme default |
+| `trackPaddingTrailing` | `Double` | `-1` (theme-dependent) | Trailing inset applied to the full-track and fill; when `< 0`, uses the theme default |
 
 ### Track Fill Properties
 
@@ -182,8 +182,8 @@ If any of these properties is set, a single inner shadow is used instead of the 
 
 | Property Name | Type | Default | Description |
 | -------------- | ---- | ------- | ----------- |
-| `trackInnerShadowOpacity` | `Float?` | `nil` (theme-dependent) | Inner shadow opacity for the track |
-| `trackInnerShadowRadius` | `CGFloat?` | `nil` (theme-dependent) | Inner shadow blur radius |
+| `trackInnerShadowOpacity` | `Double?` | `nil` (theme-dependent) | Inner shadow opacity for the track |
+| `trackInnerShadowRadius` | `Double?` | `nil` (theme-dependent) | Inner shadow blur radius |
 | `trackInnerShadowOffset` | `CGSize?` | `nil` (theme-dependent) | Inner shadow offset |
 | `trackInnerShadowColor` | `Color?` | `nil` (black) | Inner shadow color |
 
@@ -193,8 +193,8 @@ The drop shadow is only rendered when `trackShadowOpacity > 0`.
 
 | Property Name | Type | Default | Description |
 | -------------- | ---- | ------- | ----------- |
-| `trackShadowOpacity` | `Float` | `0` | Drop shadow opacity for the track |
-| `trackShadowRadius` | `CGFloat` | `3` | Drop shadow blur radius |
+| `trackShadowOpacity` | `Double` | `0` | Drop shadow opacity for the track |
+| `trackShadowRadius` | `Double` | `3` | Drop shadow blur radius |
 | `trackShadowOffset` | `CGSize` | `CGSize(width: 0, height: -3)` | Drop shadow offset |
 | `trackShadowColor` | `Color?` | `nil` (black) | Drop shadow color |
 
@@ -206,8 +206,8 @@ The drop shadow is only rendered when `trackShadowOpacity > 0`.
 | `indicatorTintColorStart` | `Color?` | `nil` (`skyblueLeading` when no color is set) | Start color for indicator gradient |
 | `indicatorTintColorEnd` | `Color?` | `nil` (`skyblueTrailing` when no color is set) | End color for indicator gradient |
 | `indicatorColorOrientation` | `EDTSGradientOrientation?` | `.horizontal` | Gradient direction for the indicator |
-| `indicatorSize` | `CGFloat` | `8` | Width/height of the indicator dot |
-| `indicatorCornerRadius` | `CGFloat` | `-1` | Corner radius of the indicator; when `< 0`, the indicator is fully circular |
+| `indicatorSize` | `Double` | `8` | Width/height of the indicator dot |
+| `indicatorCornerRadius` | `Double` | `-1` | Corner radius of the indicator; when `< 0`, the indicator is fully circular |
 
 ### Badge Properties
 
@@ -218,18 +218,18 @@ The drop shadow is only rendered when `trackShadowOpacity > 0`.
 | `badgeLabelColor` | `Color?` | `EDTSColor.white` | Badge label text color |
 | `badgeFontStyle` | `Font?` | `nil` | Design-system font style for the badge label. When set, it takes priority over `badgeFontName`, `badgeFontSize` and `badgeFontWeight` |
 | `badgeFontName` | `String` | `""` (system font) | Custom font name for the badge label. When set, `badgeFontWeight` is not applied |
-| `badgeFontSize` | `CGFloat` | `8` | Font size for the badge label |
+| `badgeFontSize` | `Double` | `8` | Font size for the badge label |
 | `badgeFontWeight` | `Font.Weight` | `.bold` | Font weight for the badge label (system font only) |
 | `badgeTintColor` | `Color?` | `nil` | Badge solid color (ignored if gradient is set) |
 | `badgeTintColorStart` | `Color?` | `nil` (`skyblueLeading` when no color is set) | Start color for badge gradient |
 | `badgeTintColorEnd` | `Color?` | `nil` (`skyblueTrailing` when no color is set) | End color for badge gradient |
 | `badgeColorOrientation` | `EDTSGradientOrientation?` | `.horizontal` | Gradient direction for the badge |
-| `badgeSize` | `CGFloat` | `16` | Minimum width/height of the badge (grows to fit text + padding) |
-| `badgeCornerRadius` | `CGFloat` | `-1` | Corner radius of the badge; when `< 0`, the badge is fully circular |
-| `badgePaddingTop` | `CGFloat` | `2` | Top inset inside the badge |
-| `badgePaddingBottom` | `CGFloat` | `2` | Bottom inset inside the badge |
-| `badgePaddingLeading` | `CGFloat` | `4` | Leading inset inside the badge |
-| `badgePaddingTrailing` | `CGFloat` | `4` | Trailing inset inside the badge |
+| `badgeSize` | `Double` | `16` | Minimum width/height of the badge (grows to fit text + padding) |
+| `badgeCornerRadius` | `Double` | `-1` | Corner radius of the badge; when `< 0`, the badge is fully circular |
+| `badgePaddingTop` | `Double` | `2` | Top inset inside the badge |
+| `badgePaddingBottom` | `Double` | `2` | Bottom inset inside the badge |
+| `badgePaddingLeading` | `Double` | `4` | Leading inset inside the badge |
+| `badgePaddingTrailing` | `Double` | `4` | Trailing inset inside the badge |
 
 > **Note:** If `badgeLabel` and `badgeLabelAttributed` are both `nil`, the badge label is generated automatically on each completed lap (`x1`, `x2`, `x3`, ...). Setting either one disables the auto-generated lap text.
 
@@ -271,6 +271,8 @@ Defaults depend on `EDTSColor.theme`:
 - When `isIntermittentState` returns to `false`, the lap state is reset and the tracker animates to the current `value`
 - On first appearance with a non-zero `value`, the fill animates from empty to the value
 - `maxValue <= 0` disables fill animation and reports `0 percent` for accessibility
+- The tracker's height is the largest of `trackHeight`, `indicatorSize` (when the indicator is enabled) and `badgeSize` (when the badge is enabled)
+- `EDTSTrackFill` and `EDTSTrackShadow` are public typealiases of `EDTSCircularRingType` and `EDTSRingShadow`, both declared in `EDTSCircularLoading.swift`. Include that file when you install `ProgressTracker` on its own
 
 ---
 

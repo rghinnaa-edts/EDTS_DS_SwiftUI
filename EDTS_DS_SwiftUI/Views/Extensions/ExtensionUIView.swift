@@ -89,6 +89,21 @@ extension View {
             .background(shape.fill(fill))
             .clipShape(shape)
     }
+    
+    //MARK: Circular Shadow
+    @ViewBuilder
+    func edtsCircularShadow(_ shadow: EDTSRingShadow?) -> some View {
+        if let shadow, shadow.opacity > 0 {
+            self.shadow(
+                color: (shadow.color ?? EDTSColor.black).opacity(shadow.opacity),
+                radius: shadow.radius,
+                x: shadow.offset.width,
+                y: shadow.offset.height
+            )
+        } else {
+            self
+        }
+    }
 }
 
 // MARK: - Enum
@@ -105,6 +120,72 @@ public enum Position {
     case bottom
     case leading
     case trailing
+}
+
+public enum EDTSIntermittentAnimationType {
+    case stretch
+    case fixed
+    case doubleArc
+}
+
+public enum EDTSGradientOrientation {
+    case horizontal
+    case vertical
+    case diagonalUp
+    case diagonalDown
+    
+    var unitPoints: (start: UnitPoint, end: UnitPoint) {
+        switch self {
+        case .horizontal: return (UnitPoint(x: 0, y: 0.5), UnitPoint(x: 1, y: 0.5))
+        case .vertical:   return (UnitPoint(x: 0.5, y: 0), UnitPoint(x: 0.5, y: 1))
+        case .diagonalUp: return Self.diagonal(angleDegrees: 10)
+        case .diagonalDown:
+            let p = Self.diagonal(angleDegrees: 170)
+            return (p.end, p.start)
+        }
+    }
+
+    private static func diagonal(angleDegrees: CGFloat) -> (start: UnitPoint, end: UnitPoint) {
+        let r = angleDegrees * .pi / 180
+        let dx = cos(r), dy = -sin(r)
+        let scale = min(0.5 / max(abs(dx), 0.0001), 0.5 / max(abs(dy), 0.0001))
+        return (UnitPoint(x: 0.5 - dx * scale, y: 0.5 - dy * scale),
+                UnitPoint(x: 0.5 + dx * scale, y: 0.5 + dy * scale))
+    }
+}
+
+public enum EDTSSelectionDisplayMode: Equatable {
+    case vertical
+    case horizontal
+    case spanGrid(Int)
+}
+
+public nonisolated enum EDTSFieldState: String, Equatable, Sendable {
+    case `default` = "default"
+    case focus = "focus"
+    case error = "error"
+    case disabled = "disabled"
+}
+
+// MARK: - Rounded Corner Shape (per-corner radius, mirrors UIRectCorner)
+
+public struct RoundedCorner: Shape {
+    public var radius: CGFloat = 0
+    public var corners: UIRectCorner = .allCorners
+
+    public init(radius: CGFloat = 0, corners: UIRectCorner = .allCorners) {
+        self.radius = radius
+        self.corners = corners
+    }
+
+    public func path(in rect: CGRect) -> Path {
+        let bezierPath = UIBezierPath(
+            roundedRect: rect,
+            byRoundingCorners: corners,
+            cornerRadii: CGSize(width: radius, height: radius)
+        )
+        return Path(bezierPath.cgPath)
+    }
 }
 
 // MARK: - Custom Shape for per-corner radius
@@ -200,24 +281,54 @@ public struct GradientBackgroundModifier: ViewModifier {
     }
 }
 
-// MARK: - Rounded Corner Shape (per-corner radius, mirrors UIRectCorner)
-
-public struct RoundedCorner: Shape {
-    public var radius: CGFloat = 0
-    public var corners: UIRectCorner = .allCorners
-
-    public init(radius: CGFloat = 0, corners: UIRectCorner = .allCorners) {
-        self.radius = radius
-        self.corners = corners
+extension View {
+    
+    public func gradientBackground(
+        _ gradient: [Color],
+        orientation: Orientation = .horizontal,
+        cornerRadius: CGFloat = 0,
+        corners: UIRectCorner = .allCorners,
+        borderWidth: CGFloat = 0,
+        borderColor: Color? = nil
+    ) -> some View {
+        modifier(
+            GradientBackgroundModifier(
+                gradient: gradient,
+                orientation: orientation,
+                cornerRadius: cornerRadius,
+                corners: corners,
+                borderWidth: borderWidth,
+                borderColor: borderColor
+            )
+        )
     }
 
-    public func path(in rect: CGRect) -> Path {
-        let bezierPath = UIBezierPath(
-            roundedRect: rect,
-            byRoundingCorners: corners,
-            cornerRadii: CGSize(width: radius, height: radius)
-        )
-        return Path(bezierPath.cgPath)
+    // MARK: - Circular clip
+
+    public func applyCircular() -> some View {
+        clipShape(Circle())
+    }
+
+    // MARK: - Grayscale
+
+    public func applyGrayscale(_ isGrayscale: Bool) -> some View {
+        grayscale(isGrayscale ? 1.0 : 0.0)
+    }
+    
+    public func rippleEffect(
+        color: Color = Color.black.opacity(0.12),
+        cornerRadius: CGFloat = 0,
+        onTap: (() -> Void)? = nil
+    ) -> some View {
+        modifier(RippleModifier(color: color, cornerRadius: cornerRadius, onTap: onTap))
+    }
+    
+    public func circularRippleEffect(
+        size: CGFloat = 32,
+        color: Color = Color.black.opacity(0.22),
+        trigger: Binding<Bool>? = nil
+    ) -> some View {
+        modifier(CircularRippleModifier(size: size, color: color, trigger: trigger))
     }
 }
 
@@ -438,7 +549,7 @@ private struct CircularRippleButtonBody: View {
 
     var body: some View {
         configuration.label
-            .overlay(
+            .background(
                 GeometryReader { geo in
                     ZStack {
                         ForEach(ripples) { ripple in
@@ -589,5 +700,44 @@ public struct CouponShape: Shape {
 
         path.closeSubpath()
         return path
+    }
+}
+
+//MARK: Setup Background
+public func edtsResolveFill(
+    solid: Color?, start: Color?, end: Color?,
+    orientation: EDTSGradientOrientation?, fallback: EDTSRingFill
+) -> EDTSRingFill {
+    if start != nil || end != nil {
+        return .gradient(start: start ?? .clear, end: end ?? .clear, orientation: orientation ?? .horizontal)
+    }
+    if let solid { return .solid(solid) }
+    return fallback
+}
+
+extension View {
+    @ViewBuilder
+    func edtsScrollDisabled(_ disabled: Bool) -> some View {
+        if #available(iOS 16.0, *) {
+            self.scrollDisabled(disabled)
+        } else if disabled {
+            self.highPriorityGesture(DragGesture())
+        } else {
+            self
+        }
+    }
+    
+    @ViewBuilder
+    func edtsOnChange<Value: Equatable>(
+        of value: Value,
+        perform action: @escaping (_ newValue: Value) -> Void
+    ) -> some View {
+        if #available(iOS 17.0, *) {
+            self.onChange(of: value) { _, newValue in
+                action(newValue)
+            }
+        } else {
+            self.onChange(of: value, perform: action)
+        }
     }
 }

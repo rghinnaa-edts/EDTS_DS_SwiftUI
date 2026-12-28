@@ -7,14 +7,6 @@
 
 import SwiftUI
 
-// MARK: - Enum
-
-public enum CheckboxGroupDisplayMode: Equatable {
-    case vertical
-    case horizontal
-    case spanGrid(Int)
-}
-
 // MARK: - Preference Keys
 
 private struct CheckboxContainerWidthKey: PreferenceKey {
@@ -32,17 +24,45 @@ public struct EDTSCheckboxGroup: View {
     public let data: [String]
     public let dataAttributed: [AttributedString]
     @Binding public var selectedIndices: Set<Int>
-    public var displayMode: CheckboxGroupDisplayMode
+    public var displayMode: EDTSSelectionDisplayMode
 
     public var horizontalSpacing: CGFloat
     public var verticalSpacing: CGFloat
+    
+    public var paddingTop: CGFloat?
+    public var paddingBottom: CGFloat?
+    public var paddingLeading: CGFloat?
+    public var paddingTrailing: CGFloat?
 
     // MARK: - Private Variable
     
     private let minimumColumns: Int = 1
     private let visibleOpacity: Double = 1
     private let hiddenOpacity: Double = 0
-    private let rippleBleed: CGFloat = 12
+    
+    private let rippleBleedMultiplier: CGFloat = 1.8
+    private let defaultCheckboxPaddingLeading: CGFloat = 2
+
+    private var rippleMetrics: (boxSize: CGFloat, checkboxLeading: CGFloat) {
+        var probe = EDTSCheckbox()
+        checkboxConfigurator?(&probe)
+        let box = CGFloat(probe.boxSize ?? (probe.iconSize + probe.iconPadding * 2))
+        let leading = CGFloat(probe.paddingLeading ?? Double(defaultCheckboxPaddingLeading))
+        return (box, leading)
+    }
+
+    private var contentInsets: EdgeInsets {
+        let metrics = rippleMetrics
+        let bleed = max(.zero, metrics.boxSize * (rippleBleedMultiplier - 1) / 2)
+        let leadingBleed = max(.zero, bleed - metrics.checkboxLeading)
+
+        return EdgeInsets(
+            top: paddingTop ?? bleed,
+            leading: paddingLeading ?? leadingBleed,
+            bottom: paddingBottom ?? bleed,
+            trailing: paddingTrailing ?? bleed
+        )
+    }
 
     private var itemCount: Int {
         dataAttributed.isEmpty ? data.count : dataAttributed.count
@@ -61,9 +81,13 @@ public struct EDTSCheckboxGroup: View {
         data: [String] = [],
         dataAttributed: [AttributedString] = [],
         selectedIndices: Binding<Set<Int>>,
-        displayMode: CheckboxGroupDisplayMode = .vertical,
+        displayMode: EDTSSelectionDisplayMode = .vertical,
         horizontalSpacing: CGFloat = 8,
-        verticalSpacing: CGFloat = 8
+        verticalSpacing: CGFloat = 8,
+        paddingTop: CGFloat? = nil,
+        paddingBottom: CGFloat? = nil,
+        paddingLeading: CGFloat? = nil,
+        paddingTrailing: CGFloat? = nil
     ) {
         self.data = data
         self.dataAttributed = dataAttributed
@@ -71,26 +95,48 @@ public struct EDTSCheckboxGroup: View {
         self.displayMode = displayMode
         self.horizontalSpacing = horizontalSpacing
         self.verticalSpacing = verticalSpacing
+        self.paddingTop = paddingTop
+        self.paddingBottom = paddingBottom
+        self.paddingLeading = paddingLeading
+        self.paddingTrailing = paddingTrailing
     }
     
     public init(
         data: [String] = [],
         selectedIndices: Binding<Set<Int>>,
-        displayMode: CheckboxGroupDisplayMode = .vertical,
+        displayMode: EDTSSelectionDisplayMode = .vertical,
         horizontalSpacing: CGFloat = 8,
-        verticalSpacing: CGFloat = 8
+        verticalSpacing: CGFloat = 8,
+        paddingTop: CGFloat? = nil,
+        paddingBottom: CGFloat? = nil,
+        paddingLeading: CGFloat? = nil,
+        paddingTrailing: CGFloat? = nil
     ) {
-        self.init(data: data, dataAttributed: [], selectedIndices: selectedIndices, displayMode: displayMode, horizontalSpacing: horizontalSpacing, verticalSpacing: verticalSpacing)
+        self.init(
+            data: data, dataAttributed: [], selectedIndices: selectedIndices, displayMode: displayMode,
+            horizontalSpacing: horizontalSpacing, verticalSpacing: verticalSpacing,
+            paddingTop: paddingTop, paddingBottom: paddingBottom,
+            paddingLeading: paddingLeading, paddingTrailing: paddingTrailing
+        )
     }
     
     public init(
         dataAttributed: [AttributedString] = [],
         selectedIndices: Binding<Set<Int>>,
-        displayMode: CheckboxGroupDisplayMode = .vertical,
+        displayMode: EDTSSelectionDisplayMode = .vertical,
         horizontalSpacing: CGFloat = 8,
-        verticalSpacing: CGFloat = 8
+        verticalSpacing: CGFloat = 8,
+        paddingTop: CGFloat? = nil,
+        paddingBottom: CGFloat? = nil,
+        paddingLeading: CGFloat? = nil,
+        paddingTrailing: CGFloat? = nil
     ) {
-        self.init(data: [], dataAttributed: dataAttributed, selectedIndices: selectedIndices, displayMode: displayMode, horizontalSpacing: horizontalSpacing, verticalSpacing: verticalSpacing)
+        self.init(
+            data: [], dataAttributed: dataAttributed, selectedIndices: selectedIndices, displayMode: displayMode,
+            horizontalSpacing: horizontalSpacing, verticalSpacing: verticalSpacing,
+            paddingTop: paddingTop, paddingBottom: paddingBottom,
+            paddingLeading: paddingLeading, paddingTrailing: paddingTrailing
+        )
     }
 
     // MARK: - Public Function
@@ -147,25 +193,24 @@ public struct EDTSCheckboxGroup: View {
                     checkboxes
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(rippleBleed)
+                .padding(contentInsets)
             }
-            .padding(-rippleBleed)
 
         case .horizontal:
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: horizontalSpacing) {
                     checkboxes
                 }
-                .padding(rippleBleed)
+                .padding(contentInsets)
             }
-            .padding(-rippleBleed)
 
         case .spanGrid(let columns):
             ScrollView(.vertical, showsIndicators: false) {
+                // Padding is applied outside gridView so the measured
+                // containerWidth (and cellWidth) excludes the padding.
                 gridView(columns: columns)
-                    .padding(rippleBleed)
+                    .padding(contentInsets)
             }
-            .padding(-rippleBleed)
         }
     }
 
