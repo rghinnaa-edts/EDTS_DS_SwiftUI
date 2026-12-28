@@ -126,7 +126,7 @@ public struct EDTSTabDefaultCellView: View {
     public var body: some View {
         VStack(spacing: style.paddingBottom) {
             Group {
-                if title.isEmpty, let titleAttributed {
+                if let titleAttributed {
                     Text(titleAttributed)
                 } else {
                     Text(title)

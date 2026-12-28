@@ -13,7 +13,6 @@ import SwiftUI
 public struct EDTSTabQuadRoundModel {
     public var id: String
     public var title: String
-    /// Optional rich text. Only shown when `title` is empty; `title` wins when both are set.
     public var titleAttributed: AttributedString?
     public var badge: Int
 
@@ -215,8 +214,6 @@ private struct EDTSTabQuadRoundCellView: View {
                 .fill(backdropColor)
                 .frame(height: style.unselectedHeight)
 
-            // Shadow behind the selected tab. Always in the tree and faded in/out,
-            // so it doesn't pop in and out when the selection changes.
             EDTSTabCornerShape(corners: [.topLeft, .topRight], radius: style.cornerRadius)
                 .fill(style.backgroundActiveColor)
                 .shadow(color: EDTSColor.black.opacity(0.15), radius: 2, x: 0, y: 0)
@@ -239,7 +236,6 @@ private struct EDTSTabQuadRoundCellView: View {
         return ZStack {
             shape.fill(isSelected ? style.backgroundActiveColor : style.backgroundColor)
 
-            // Inner bottom shadow. Always in the tree and faded in/out.
             LinearGradient(
                 stops: [
                     .init(color: .clear, location: 0.85),
@@ -259,7 +255,7 @@ private struct EDTSTabQuadRoundCellView: View {
     private var content: some View {
         HStack(spacing: 4) {
             Group {
-                if item.title.isEmpty, let titleAttributed = item.titleAttributed {
+                if let titleAttributed = item.titleAttributed {
                     Text(titleAttributed)
                 } else {
                     Text(item.title)

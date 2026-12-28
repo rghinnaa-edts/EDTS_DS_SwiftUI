@@ -10,6 +10,10 @@ The `EDTSTabQuadRound` component is a folder-style tab bar — the selected tab 
 - Optional numeric badge on every tab, hidden automatically when the count is `0`
 - Colors, fonts (name, weight, and size), dimensions, and animation duration configurable through `EDTSTabQuadRoundStyle`
 
+## Preview
+
+| **Tab Quad Round** | ![Quad Round](https://res.cloudinary.com/dr6cm6n5f/image/upload/c_scale,h_100/v1798446187/tabquad_uhsssy.gif) |
+
 ---
 
 ## Installation

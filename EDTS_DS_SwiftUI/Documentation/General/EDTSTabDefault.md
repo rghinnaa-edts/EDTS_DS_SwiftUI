@@ -9,6 +9,10 @@ The `EDTSTabDefault` component is a horizontally scrolling tab bar with a slidin
 - Fixed, dynamic (text-based), or intrinsic tab widths
 - Colors, title font (name, weight, and size), paddings, and indicator shape configurable through `EDTSTabDefaultStyle`
 
+## Preview
+
+| **Tab Default** | ![Default](https://res.cloudinary.com/dr6cm6n5f/image/upload/c_scale,h_100/v1798445234/tabdefault_nsiksy.gif) |
+
 ---
 
 ## Installation
