@@ -8,10 +8,6 @@
 import SwiftUI
 
 // MARK: - Enums
-public enum EDTSCheckboxState: String {
-    case `default` = "default"
-    case disabled = "disabled"
-}
 
 public enum EDTSCheckboxType: String {
     case checked = "checked"
@@ -20,7 +16,8 @@ public enum EDTSCheckboxType: String {
 
 public struct EDTSCheckbox: View {
     // MARK: - Properties
-    public var checkboxState: EDTSCheckboxState
+    
+    public var checkboxState: EDTSSelectionState
     public var checkboxType: EDTSCheckboxType
 
     public let title: String?
@@ -69,6 +66,7 @@ public struct EDTSCheckbox: View {
     public var onTapCheckbox: (() -> Void)?
 
     // MARK: - Private Variable
+    
     private let defaultTitleFontSize: Double = 14
     private let defaultDescFontSize: Double = 12
     private let defaultSpacing: Double = 8
@@ -78,18 +76,15 @@ public struct EDTSCheckbox: View {
     private let defaultPaddingLeading: Double = 2
     private let rippleBleedMultiplier: Double = 1.8
     private let rippleOpacity: Double = 0.12
-    private let rippleGrowDuration: Double = 0.10
-    private let rippleFadeDuration: Double = 0.22
     private let activeStateAnimationDuration: Double = 0.25
-    private let dragCancelThreshold: Double = 44
 
     private var resolvedIcon: Image? {
         if let icon { return icon }
         switch checkboxType {
         case .checked:
-            return Image("ic_check")
+            return Image("ic_check", bundle: .edtsDS)
         case .indeterminated:
-            return Image("ic_minus")
+            return Image("ic_minus", bundle: .edtsDS)
         }
     }
 
@@ -172,14 +167,11 @@ public struct EDTSCheckbox: View {
     private var hasCustomDescFont: Bool {
         !descFontName.isEmpty || descFontSize != .zero || (descFontWeight?.isEmpty == false)
     }
-    
-    // MARK: - State
-    @State private var isPressed = false
-    @State private var isRipplePressed = false
 
     // MARK: - Initializers
+    
     public init(
-        checkboxState: EDTSCheckboxState = .default,
+        checkboxState: EDTSSelectionState = .default,
         checkboxType: EDTSCheckboxType = .checked,
         title: String? = "Title checkbox",
         titleAttributed: AttributedString? = nil,
@@ -259,6 +251,7 @@ public struct EDTSCheckbox: View {
     }
 
     // MARK: - Setup & Styling
+    
     private func resolveStyle() -> ResolvedValues {
         let isPoinku = EDTSColor.theme == .poinku
         let titleFont = customTitleFont ?? (isPoinku ? EDTSFont.Poinku.B2.Medium.font : EDTSFont.Klik.B2.Medium.font)
@@ -312,6 +305,7 @@ public struct EDTSCheckbox: View {
     }
 
     // MARK: - Body
+    
     public var body: some View {
         let values = resolvedStyle
 
@@ -334,7 +328,13 @@ public struct EDTSCheckbox: View {
         .padding(.leading, resolvedPaddingLeading)
         .padding(.trailing, paddingTrailing)
         .contentShape(Rectangle())
-        .simultaneousGesture(setupPressGesture())
+        .circularRippleEffect(
+            size: resolvedIconContainerSize * rippleBleedMultiplier,
+            color: EDTSColor.black.opacity(rippleOpacity),
+            centerX: resolvedPaddingLeading + resolvedIconContainerSize / 2,
+            isEnabled: checkboxState != .disabled,
+            onTap: onTapCheckbox
+        )
     }
 
     @ViewBuilder
@@ -357,7 +357,6 @@ public struct EDTSCheckbox: View {
         )
         .clipShape(RoundedRectangle(cornerRadius: resolvedCornerRadius))
         .contentShape(Rectangle())
-        .circularRippleEffect(size: resolvedIconContainerSize * rippleBleedMultiplier, color: EDTSColor.black.opacity(rippleOpacity), trigger: $isRipplePressed)
         .allowsHitTesting(checkboxState != .disabled)
         .animation(.easeInOut(duration: activeStateAnimationDuration), value: isActive)
     }
@@ -387,31 +386,10 @@ public struct EDTSCheckbox: View {
         .foregroundColor(color)
         .font(font)
     }
-
-    // MARK: - Gesture
-    private func setupPressGesture() -> some Gesture {
-        DragGesture(minimumDistance: 0)
-            .onChanged { _ in
-                guard checkboxState != .disabled else { return }
-                if !isPressed {
-                    isPressed = true
-                    isRipplePressed = true
-                }
-            }
-            .onEnded { value in
-                guard checkboxState != .disabled else { return }
-                isPressed = false
-                isRipplePressed = false
-
-                let withinBounds = abs(value.translation.width) < dragCancelThreshold && abs(value.translation.height) < dragCancelThreshold
-                if withinBounds {
-                    onTapCheckbox?()
-                }
-            }
-    }
 }
 
 // MARK: - Preview
+
 #Preview("Preview") {
     struct PreviewWrapper: View {
         @State private var isChecked1 = false
