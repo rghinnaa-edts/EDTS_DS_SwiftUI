@@ -257,24 +257,3 @@ extension View{
         }
     }
 }
-
-// MARK: - Preview
-#Preview("Preview") {
-    VStack(spacing: 24) {
-        EDTSSignifier(text: "0")
-        EDTSSignifier(text: "9")
-        EDTSSignifier(text: "99+")
-        EDTSSignifier(isIndicator: true)
-        EDTSSignifier(bgColor: EDTSColor.green30, isIndicator: true)
-        EDTSSignifier(bgColor: EDTSColor.grey40, isIndicator: true)
-        EDTSSignifier(isSkeleton: true)
-        EDTSSignifier(isSkeleton: true, isIndicator: true)
-        EDTSSignifier(bgColorStart: EDTSColor.blueLeading, bgColorEnd: EDTSColor.blueTrailing)
-        Image(systemName: "bell.fill")
-            .resizable()
-            .scaledToFit()
-            .frame(width: 24, height: 24)
-            .foregroundColor(EDTSColor.greyText)
-            .edtsSignifier(EDTSSignifier(text: "3", offsetY: 4, offsetX: 2))
-    }
-}

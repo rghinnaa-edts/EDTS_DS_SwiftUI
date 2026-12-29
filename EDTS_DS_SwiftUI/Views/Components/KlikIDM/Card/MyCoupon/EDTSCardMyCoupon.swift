@@ -371,37 +371,3 @@ public struct EDTSCardMyCoupon: View {
         }
     }
 }
-
-// MARK: - Preview
-
-#Preview("Preview") {
-    ZStack {
-        LinearGradient(colors: [.blue, .purple], startPoint: .top, endPoint: .bottom)
-            .ignoresSafeArea()
-
-        VStack(spacing: 16) {
-            EDTSCardMyCoupon(
-                title: "Kupon Saya",
-                desc: "Kumpulan kupon yang kamu punya",
-                iconLeading: Image("img_coupon"),
-                iconTrailing: Image("ic_chevron_right"),
-                iconBgColorTrailing: .clear,
-                badge: EDTSSignifier(text: "9"),
-                onTap: {}
-            )
-
-            EDTSCardMyCoupon(
-                title: "Free Shipping",
-                desc: "Min. purchase Rp50.000",
-                bgColor: EDTSColor.grey70,
-                iconLeading: Image(systemName: "shippingbox.fill"),
-                iconTintColorLeading: .white,
-                iconTrailing: Image("ic_chevron_right"),
-                isLiquidGlassBg: false,
-                onTap: {}
-            )
-            EDTSCardMyCoupon()
-        }
-        .padding()
-    }
-}
