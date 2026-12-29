@@ -213,14 +213,14 @@ public struct EDTSRadioGroup: View {
 
         case .spanGrid(let columns):
             ScrollView(.vertical, showsIndicators: false) {
-                gridView(columns: columns)
+                gridView(columns: columns ?? 1)
                     .padding(contentInsets)
             }
         }
     }
 
-    private func gridView(columns: Int) -> some View {
-        let columns = max(minimumColumns, columns)
+    private func gridView(columns: Int?) -> some View {
+        let columns = max(minimumColumns, columns ?? 1)
         let cellWidth = max(.zero, (containerWidth - horizontalSpacing * CGFloat(columns - 1)) / CGFloat(columns))
         let rows: [[Int]] = stride(from: 0, to: itemCount, by: columns).map {
             Array($0..<min($0 + columns, itemCount))

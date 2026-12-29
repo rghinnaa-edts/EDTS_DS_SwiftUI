@@ -7,14 +7,6 @@
 
 import SwiftUI
 
-// MARK: - Enum
-
-public enum ChipGroupDisplayMode: Equatable {
-    case vertical
-    case horizontal
-    case spanGrid(Int? = nil)
-}
-
 // MARK: - Preference Keys
 
 private struct ChipContainerWidthKey: PreferenceKey {
@@ -33,7 +25,7 @@ public struct EDTSChipGroup: View {
     public let data: [String]
     public let dataAttributed: [AttributedString]
     @Binding public var selectedIndices: Set<Int>
-    public var displayMode: ChipGroupDisplayMode
+    public var displayMode: EDTSSelectionDisplayMode
     
     public var horizontalSpacing: CGFloat
     public var verticalSpacing: CGFloat
@@ -61,7 +53,7 @@ public struct EDTSChipGroup: View {
         data: [String] = [],
         dataAttributed: [AttributedString] = [],
         selectedIndices: Binding<Set<Int>>,
-        displayMode: ChipGroupDisplayMode = .spanGrid(),
+        displayMode: EDTSSelectionDisplayMode = .spanGrid(),
         horizontalSpacing: CGFloat = 8,
         verticalSpacing: CGFloat = 8
     ) {
@@ -76,7 +68,7 @@ public struct EDTSChipGroup: View {
     public init(
         data: [String] = [],
         selectedIndices: Binding<Set<Int>>,
-        displayMode: ChipGroupDisplayMode = .spanGrid(),
+        displayMode: EDTSSelectionDisplayMode = .spanGrid(),
         horizontalSpacing: CGFloat = 8,
         verticalSpacing: CGFloat = 8
     ) {
@@ -93,7 +85,7 @@ public struct EDTSChipGroup: View {
     public init(
         dataAttributed: [AttributedString] = [],
         selectedIndices: Binding<Set<Int>>,
-        displayMode: ChipGroupDisplayMode = .spanGrid(),
+        displayMode: EDTSSelectionDisplayMode = .spanGrid(),
         horizontalSpacing: CGFloat = 8,
         verticalSpacing: CGFloat = 8
     ) {

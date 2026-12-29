@@ -7,31 +7,6 @@
 
 import SwiftUI
 
-// MARK: - Enums
-public enum BtnState: String {
-    case `default` = "default"
-    case danger = "danger"
-    case disabled = "disabled"
-}
-
-public enum BtnType: String {
-    case primary = "primary"
-    case secondary = "secondary"
-    case tertiary = "tertiary"
-}
-
-public enum BtnSize: String {
-    case small = "small"
-    case medium = "medium"
-    case large = "large"
-}
-
-public enum BtnIconAlignment: String {
-    case centered = "centered"
-    case horizontal = "horizontal"
-    case vertical = "vertical"
-}
-
 public struct EDTSButton: View {
     // MARK: - Properties
     public var btnType: BtnType
