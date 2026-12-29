@@ -276,7 +276,7 @@ EDTSButtonStepper(
 
 ### Colors (`EDTSButtonStepperColors`)
 
-Pass through the `colors` parameter. Every field is optional, and a `nil` field falls back to the default for the current variant, type, and state. When `isDisabled` is `true`, the icon, text, and background colors come only from the `disabled...` fields or their defaults.
+Pass through the `colors` parameter. Every field is optional, and a `nil` field falls back to the default for the current variant, type, and state. When `isDisabled` is `true`, the icon, text, and background colors come only from the `disabled` fields or their defaults.
 
 | Field | Type | Description |
 |---|---|---|
@@ -333,7 +333,7 @@ These are the defaults. Override them with `disabledIcon`, `disabledText`, and `
 
 With `.collapsible` and `.white`, the border follows the icon color, so it is white by default when disabled, or `disabledIcon` when set.
 
-`isPlusDisabled` alone only changes the plus button to the `disabled` circle with a white icon. The `disabled...` fields don't apply to it.
+`isPlusDisabled` alone only changes the plus button to the `disabled` circle with a white icon. The `disabled` fields don't apply to it.
 
 ### Size
 
