@@ -457,34 +457,3 @@ public struct EDTSChip: View {
         }
     }
 }
-
-// MARK: - Preview
-#Preview("Preview") {
-    struct PreviewWrapper: View {
-        @State private var isActive = false
-        
-        var body: some View {
-            VStack(spacing: 24) {
-                EDTSChip(text: "Chip", isActive: isActive, onTapChip: {
-                    isActive.toggle()
-                })
-                
-                EDTSChip(
-                    text: "With icons",
-                    iconLeading: Image("ic_placeholder"),
-                    iconBgColorLeading: .white,
-                    iconTrailing: Image("ic_placeholder"),
-                    iconBgColorTrailing: .white,
-                    isActive: false,
-                    onTapChip: {},
-                    onTapLeadingIcon: { print("Leading icon tapped") },
-                    onTapTrailingIcon: { print("trailing icon tapped") }
-                )
-                
-                EDTSChip(text: "Always active", isActive: true, onTapChip: {})
-            }
-            .padding()
-        }
-    }
-    return PreviewWrapper()
-}

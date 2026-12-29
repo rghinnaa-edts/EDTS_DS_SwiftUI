@@ -1,6 +1,6 @@
 # EDTSCardMyCoupon
 
-`EDTSCardMyCoupon` is a SwiftUI card built as a plain `View` with an optional leading icon, a title + description, an optional [`EDTSSignifier`](https://github.com/rghinnaa-edts/EDTS_DS/blob/main/EDTS_DS/Documentation/EDTSSignifier.md) badge next to the title, an optional trailing icon, and a press-scale tap gesture. It supports an iOS 26+ Liquid Glass background out of the box, falling back to a custom glass-style background on earlier OS versions, or a plain solid, gradient, bordered fill when disabled. Padding, spacing, icon sizes, and shadow are all configurable.
+`EDTSCardMyCoupon` is a SwiftUI card built as a plain `View` with an optional leading icon, a title + description, an optional [`EDTSSignifier`](https://github.com/rghinnaa-edts/EDTS_DS/blob/main/EDTS_DS_SwiftUI/Documentation/EDTSSignifier.md) badge next to the title, an optional trailing icon, and a press-scale tap gesture. It supports an iOS 26+ Liquid Glass background out of the box, falling back to a custom glass-style background on earlier OS versions, or a plain solid, gradient, bordered fill when disabled. Padding, spacing, icon sizes, and shadow are all configurable.
 
 ---
 

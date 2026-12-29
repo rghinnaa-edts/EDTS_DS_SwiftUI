@@ -462,35 +462,3 @@ public struct EDTSRingShadow {
         )
     }
 }
-
-// MARK: - Preview
-
-#Preview {
-    struct Demo: View {
-        @State private var value: Double = 65
-        var body: some View {
-            VStack(spacing: 24) {
-                EDTSCircularLoading(value: value)
-
-                EDTSCircularLoading(
-                    value: value,
-                    trackFillTintColorStart: .purple,
-                    trackFillTintColorEnd: .pink,
-                    trackFillColorOrientation: .diagonalUp,
-                    trackSize: 80,
-                    trackThickness: 10
-                )
-
-                HStack(spacing: 24) {
-                    EDTSCircularLoading(isIntermittentState: true, intermittentAnimationType: .stretch)
-                    EDTSCircularLoading(isIntermittentState: true, intermittentAnimationType: .fixed)
-                    EDTSCircularLoading(trackSize: 64, isIntermittentState: true, intermittentAnimationType: .doubleArc)
-                }
-
-                Slider(value: $value, in: 0...100).padding(.horizontal)
-            }
-            .padding()
-        }
-    }
-    return Demo()
-}

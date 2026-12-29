@@ -1,6 +1,15 @@
 # EDTSButtonIcon
 
-`EDTSButtonIcon` is a SwiftUI icon-only button built as a plain `View` (not `ButtonStyle`), reusing the same `BtnType` / `BtnSize` / `BtnState` enums, press-gesture, ripple, and gradient/solid background machinery as `EDTSButton`, but rendering a single centered icon instead of a label. It also supports an optional [`EDTSSignifier`](https://github.com/rghinnaa-edts/EDTS_DS/blob/main/EDTS_DS/Documentation/EDTSSignifier.md) badge overlaid at the top-trailing corner.
+`EDTSButtonIcon` is a SwiftUI icon-only button that renders a single centered icon, with a ripple effect, gradient or solid backgrounds, and an optional badge.
+
+## Features
+
+- **Plain `View` implementation:** built as a `View` rather than a `ButtonStyle`.
+- **Shared with `EDTSButton`:** reuses the same `BtnType`, `BtnSize`, and `BtnState` enums.
+- **Press handling and ripple:** uses the same press gesture and ripple effect as `EDTSButton`.
+- **Backgrounds:** supports both gradient and solid fills.
+- **Icon only:** displays a single centered icon instead of a text label.
+- **Optional badge:** overlays an [`EDTSSignifier`](https://github.com/rghinnaa-edts/EDTS_DS/blob/main/EDTS_DS_SwiftUI/Documentation/EDTSSignifier.md) at the top-trailing corner.
 
 ---
 
