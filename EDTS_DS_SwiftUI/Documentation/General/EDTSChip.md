@@ -1,6 +1,14 @@
 # EDTSChip
 
-`EDTSChip` is a SwiftUI toggle-style chip with an `inactive`/`active` state, an optional leading and/or trailing icon (each independently tappable), a full-chip tap ripple, and per-icon circular ripples.
+`EDTSChip` is a SwiftUI toggle-style chip with optional icons, solid or gradient backgrounds, and ripple feedback.
+
+## Features
+
+- **Two visual states:** `inactive` and `active`, controlled through `isActive`.
+- **Optional icons:** add a leading icon, a trailing icon, or both.
+- **Independent icon taps:** each icon can be tapped separately from the chip.
+- **Backgrounds:** solid or gradient fills, configured separately for each state.
+- **Ripple effects:** a tap ripple across the whole chip and a circular ripple on each icon.
 
 ---
 

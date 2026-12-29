@@ -1,6 +1,6 @@
 # EDTSRadioGroup
 
-`EDTSRadioGroup` is a SwiftUI container that renders a list of [`EDTSRadioButton`](EDTSRadioButton_SwiftUI.md) items and manages single selection for you.
+`EDTSRadioGroup` is a SwiftUI container that renders a list of [`EDTSRadioButton`](https://github.com/rghinnaa-edts/EDTS_DS/blob/main/EDTS_DS_SwiftUI/Documentation/EDTSRadioButton.md) items and manages single selection for you.
 
 ## Features
 
@@ -158,7 +158,7 @@ public enum EDTSSelectionDisplayMode: Equatable {
 
 | Function | Description |
 | -------- | ----------- |
-| `configureRadioButton(_ configure: @escaping (inout EDTSRadioButton) -> Void) -> EDTSRadioGroup` | Customizes every [`EDTSRadioButton`](EDTSRadioButton_SwiftUI.md) rendered inside the group. Returns a new `EDTSRadioGroup`, so call it directly on the group |
+| `configureRadioButton(_ configure: @escaping (inout EDTSRadioButton) -> Void) -> EDTSRadioGroup` | Customizes every [`EDTSRadioButton`](https://github.com/rghinnaa-edts/EDTS_DS/blob/main/EDTS_DS_SwiftUI/Documentation/EDTSRadioButton.md) rendered inside the group. Returns a new `EDTSRadioGroup`, so call it directly on the group |
 
 > **Note:** The group sets `isActive` and `onTapRadioButton` on every button **after** your configuration closure runs. Values you set for those two properties inside `configureRadioButton` are overwritten. Title and description text cannot be changed here either, because they come from the group's data. The closure is also called once on a default `EDTSRadioButton()` "probe" to read `boxSize` (default `20` if unset) for the automatic padding, so keep it free of side effects.
 

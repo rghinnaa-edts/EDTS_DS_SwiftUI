@@ -1,6 +1,18 @@
 # EDTSCircularLoading
 
-`EDTSCircularLoading` is a SwiftUI circular progress ring drawn with masked solid or gradient fills. It supports determinate progress with an animated fill, solid or gradient track/fill colors, inner and drop shadows, and an indeterminate "intermittent" mode with three animation styles (`stretch`, `fixed`, `doubleArc`).
+`EDTSCircularLoading` is a SwiftUI circular progress ring with solid or gradient fills, shadows, and both determinate and indeterminate modes.
+
+## Features
+
+- **Determinate progress:** shows a value with an animated fill.
+- **Indeterminate mode:** the "intermittent" mode offers three animation styles:
+  - `stretch`
+  - `fixed`
+  - `doubleArc`
+- **Solid or gradient colors:** style the track and fill separately, drawn with masked fills.
+- **Shadows:** supports both inner shadows and drop shadows.
+
+---
 
 ## Preview
 
@@ -10,6 +22,8 @@
 | **Intermittent — Stretch** | ![Intermittent — Stretch](https://res.cloudinary.com/dacnnk5j4/image/upload/w_300,c_scale,q_auto,f_auto/v1786505152/intermittent_stretch_egbqxc.gif) |
 | **Intermittent — Fixed** | ![Intermittent — Fixed](https://res.cloudinary.com/dacnnk5j4/image/upload/w_300,c_scale,q_auto,f_auto/v1786505152/intermittent_fixed_wcmjed.gif) |
 | **Intermittent — Double Arc** | ![Intermittent — Double Arc](https://res.cloudinary.com/dacnnk5j4/image/upload/w_300,c_scale,q_auto,f_auto/v1786505152/intermittent_double_arc_hap1mq.gif) |
+
+---
 
 ## Basic Usage
 
@@ -65,6 +79,8 @@ EDTSCircularLoading(
     intermittentAnimationType: .doubleArc
 )
 ```
+
+---
 
 ## Properties Reference
 
@@ -153,6 +169,8 @@ public enum EDTSIntermittentAnimationType {
 
 This enum is shared with `EDTSProgressTracker`, which only renders `.stretch` and `.fixed`.
 
+---
+
 ## Intermittent Animation Types
 
 | Type | Behavior |
@@ -162,6 +180,8 @@ This enum is shared with `EDTSProgressTracker`, which only renders `.stretch` an
 | `.doubleArc` | Track and inner shadow are hidden. Two arcs, the outer fill ring and a separate inner ring offset by `doubleArcGap`, each hold a fixed arc length (`75%` of the ring) and counter-rotate at `1.4s`/revolution (outer clockwise, inner counter-clockwise) |
 
 > **Note:** In `.doubleArc`, the inner ring is only drawn when its radius is greater than `0` (so a very small `trackSize` or a large `trackThickness`/`doubleArcGap` hides it).
+
+---
 
 ## Animation Details
 
@@ -173,6 +193,8 @@ This enum is shared with `EDTSProgressTracker`, which only renders `.stretch` an
 | Round caps | In determinate mode the arc is shortened by the cap length at both ends, so the visible fill matches the actual ratio |
 | Fill at 100% | From about `99.5%` upward the fill is drawn as a full closed ring (no cap seam) |
 | Intermittent animation | Continuous, time-based loop driven by a `TimelineView`. It restarts when the view appears or when `intermittentAnimationType` changes |
+
+---
 
 ## Notes
 

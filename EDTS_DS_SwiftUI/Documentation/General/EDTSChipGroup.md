@@ -1,6 +1,18 @@
 # EDTSChipGroup
 
-`EDTSChipGroup` is a SwiftUI container that renders a list of [`EDTSChip`](#edtschip) items as a multi-select group. It owns the selection state through a `Binding<Set<Int>>`, toggles each chip's `isActive` on tap, and lays the chips out in one of three display modes: `vertical`, `horizontal`, or `spanGrid` (auto-wrapping or fixed-column).
+`EDTSChipGroup` is a SwiftUI container that renders a list of [`EDTSChip`](https://github.com/rghinnaa-edts/EDTS_DS/blob/main/EDTS_DS_SwiftUI/Documentation/EDTSChip.md) items as a multi-select group.
+
+## Features
+
+- **Flexible data sources:** build the group from a plain `[String]` or an `[AttributedString]` array.
+- **Multi-selection:** manage selection through a single `Binding<Set<Int>>` of selected indices.
+- **Automatic toggling:** tapping a chip toggles its `isActive` state.
+- **Three layouts:**
+  - `vertical`
+  - `horizontal`
+  - `spanGrid`, either auto-wrapping or with a fixed number of columns
+- **Configurable spacing:** adjust horizontal and vertical spacing independently.
+- **Chip customization:** use the `configureChip(_:)` modifier to style every chip in the group.
 
 ---
 

@@ -1,6 +1,20 @@
 # EDTSTray
 
-`EDTSTray` is a bottom tray (bottom sheet) for SwiftUI, presented with the `.edtsTray(...)` view modifier. It supports three height modes (`fullScreen`, `wrapContent`, `custom`), an optional drag handle, an optional dimmed overlay (with a shadow fallback when the overlay is off), swipe-down and tap-outside dismissal, and a dismiss guard for blocking or intercepting dismissal. Internally it presents your SwiftUI content in a hosting controller with a custom `UIPresentationController`, so it can sit above navigation and tab bars.
+`EDTSTray` is a bottom tray (bottom sheet) for SwiftUI, presented with the `.edtsTray(...)` view modifier.
+
+## Features
+
+- **Three height modes:**
+  - `fullScreen`
+  - `wrapContent`
+  - `custom`
+- **Drag handle:** optionally show a handle at the top of the tray.
+- **Overlay or shadow:** an optional dimmed overlay, with a shadow fallback when the overlay is off.
+- **Easy dismissal:** swipe down or tap outside to close.
+- **Dismiss guard:** block or intercept dismissal gestures.
+- **Sits above app chrome:** can appear over navigation and tab bars, using a hosting controller and a custom `UIPresentationController`.
+
+---
 
 ## Preview
 
@@ -9,6 +23,8 @@
 | **Full Screen Tray** | ![Full Screen Tray](https://res.cloudinary.com/dacnnk5j4/image/upload/w_250,c_scale,q_auto,f_auto/v1793094402/full_yi1iba.gif) |
 | **Wrap Content Tray** | ![Wrap Content Tray](https://res.cloudinary.com/dacnnk5j4/image/upload/w_250,c_scale,q_auto,f_auto/v1793094406/wrap_o5upsz.gif) |
 | **Custom Height Tray** | ![Custom Height Tray](https://res.cloudinary.com/dacnnk5j4/image/upload/w_250,c_scale,q_auto,f_auto/v1793094405/custom_gbsy4j.gif) |
+
+---
 
 ## Basic Usage
 
@@ -77,6 +93,8 @@ config.onDismissAttempt = { [model] in model.showDiscardAlert = true }
 
 > **Note:** `heightMode` and `configuration` are read when the tray is presented. Changing them while the tray is visible has no effect until it is presented again (the drag handle visibility and color are the only exceptions, as they are refreshed together with the tray `content`). The tray `content` itself updates live.
 
+---
+
 ## `.edtsTray` Parameters
 
 | Parameter | Type | Default | Description |
@@ -86,6 +104,8 @@ config.onDismissAttempt = { [model] in model.showDiscardAlert = true }
 | `configuration` | `EDTSTrayConfiguration` | `EDTSTrayConfiguration()` | Styling and dismiss behavior |
 | `onDismiss` | `(() -> Void)?` | `nil` | Called after the tray has been dismissed, whether by the user or by setting `isPresented = false` |
 | `content` | `@ViewBuilder () -> Content` | Required | The SwiftUI view shown inside the tray |
+
+---
 
 ## Height Modes
 
@@ -101,6 +121,8 @@ config.onDismissAttempt = { [model] in model.showDiscardAlert = true }
 ```swift
 .edtsTray(isPresented: $isPresented, heightMode: .custom(650)) { ... }
 ```
+
+---
 
 ## Properties Reference (`EDTSTrayConfiguration`)
 
@@ -145,6 +167,8 @@ The shadow is only rendered when the overlay is **not** visible (`isHasOverlay =
 
 > **Note:** `canDismiss` only guards user gestures (tap outside, swipe down). Setting `isPresented = false` from code always dismisses the tray.
 
+---
+
 ## Drag Handle Specification
 
 | Aspect | Value |
@@ -158,6 +182,8 @@ The shadow is only rendered when the overlay is **not** visible (`isHasOverlay =
 
 > The drag handle itself does not receive touches. Swipe recognition is based on the drag area, not on the handle view.
 
+---
+
 ## Dismiss Behavior
 
 | Gesture | Behavior |
@@ -169,6 +195,8 @@ The shadow is only rendered when the overlay is **not** visible (`isHasOverlay =
 | **Blocked by `canDismiss`** | If the swipe passes the dismiss threshold but `canDismiss` returns `false`, the tray springs back to its original position and `onDismissAttempt` is called |
 | **`isPresented = false`** | Dismisses the tray with the standard transition. Not affected by `canDismiss` |
 
+---
+
 ## Animation Details
 
 | Animation Type | Duration | Description |
@@ -178,6 +206,8 @@ The shadow is only rendered when the overlay is **not** visible (`isHasOverlay =
 | `Drag / Tap Dismiss` | `200ms` | Slides the tray off-screen and fades out the overlay when a swipe passes the dismiss threshold or the overlay is tapped |
 | `Drag Reset` | `250ms` | Returns the tray to its original position when a swipe does not dismiss |
 | `Content Height Change` | `250ms` | In `.wrapContent`, animates the tray height when the content height changes (for example, rows added or removed). The height is not updated while the tray is being dragged |
+
+---
 
 ## Notes
 

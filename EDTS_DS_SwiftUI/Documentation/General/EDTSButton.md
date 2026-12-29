@@ -1,6 +1,19 @@
 # EDTSButton
 
-`EDTSButton` is a SwiftUI button built as a plain `View` (not `ButtonStyle`), combining a `DragGesture(minimumDistance: 0)` (attached via `.simultaneousGesture`) for press handling with a custom ripple effect (applied through the `.rippleEffect(color:cornerRadius:)` modifier), gradient/solid background support, three icon layouts (`centered` / `horizontal` / `vertical`), and per-state (`default` / `danger` / `disabled`) color resolution across label, icon, border, and shadow. Its visual defaults are theme-aware, switching between `klikIDM` and `poinku` token sets via `EDTSColor.theme`.
+`EDTSButton` is a SwiftUI button with a ripple effect, gradient or solid backgrounds, flexible icon layouts, and theme-aware styling.
+
+## Features
+
+- **Plain `View` implementation:** built as a `View` rather than a `ButtonStyle`.
+- **Press handling:** uses a `DragGesture(minimumDistance: 0)`, attached via `.simultaneousGesture`.
+- **Ripple effect:** a custom ripple applied through the `.rippleEffect(color:cornerRadius:)` modifier.
+- **Backgrounds:** supports both gradient and solid fills.
+- **Three icon layouts:**
+  - `centered`
+  - `horizontal`
+  - `vertical`
+- **Per-state colors:** `default`, `danger`, and `disabled` states each resolve their own label, icon, border, and shadow colors.
+- **Theme-aware defaults:** visual defaults switch between the `klikIDM` and `poinku` token sets via `EDTSColor.theme`.
 
 ---
 

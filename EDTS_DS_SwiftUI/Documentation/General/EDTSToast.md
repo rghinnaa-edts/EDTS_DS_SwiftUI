@@ -1,6 +1,16 @@
 # EDTSToast
 
-`EDTSToast` is a SwiftUI toast message built as a plain `View`, with an `info` / `danger` state, an optional leading icon, a plain or `AttributedString` label, and optional trailing action slots (an [`EDTSButton`](https://github.com/rghinnaa-edts/EDTS_DS/blob/main/EDTS_DS/Documentation/EDTSButton.md) and/or an [`EDTSButtonIcon`](https://github.com/rghinnaa-edts/EDTS_DS/blob/main/EDTS_DS/Documentation/EDTSButtonIcon.md)).
+`EDTSToast` is a SwiftUI toast message with `info` and `danger` states, an optional icon, and optional trailing actions.
+
+## Features
+
+- **Two states:** `info` and `danger`.
+- **Flexible labels:** use a plain `String` or an `AttributedString`.
+- **Leading icon:** optionally show an icon before the label.
+- **Trailing actions:** add an [`EDTSButton`](https://github.com/rghinnaa-edts/EDTS_DS/blob/main/EDTS_DS_SwiftUI/Documentation/EDTSButton.md), an [`EDTSButtonIcon`](https://github.com/rghinnaa-edts/EDTS_DS/blob/main/EDTS_DS_SwiftUI/Documentation/EDTSButtonIcon.md), or both.
+- **Flexible duration:** short, long, custom, or indefinite auto-dismiss through `EDTSToastManager`.
+- **Swipe to dismiss:** supports horizontal and vertical swipe directions.
+- **Standalone use:** embed it directly in your layout as a regular `View`, without the manager.
 
 ---
 

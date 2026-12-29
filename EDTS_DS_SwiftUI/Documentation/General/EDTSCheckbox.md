@@ -1,6 +1,18 @@
 # EDTSCheckbox
 
-`EDTSCheckbox` is a SwiftUI checkbox component that supports checked and indeterminate types, default and disabled states, optional title and description text, optional custom icons, active/inactive styling, configurable borders and padding, and tap handling.
+`EDTSCheckbox` is a SwiftUI checkbox with an optional title and description, checked and indeterminate types, and customizable active and inactive styling.
+
+## Features
+
+- **Two checkbox types:**
+  - `checked`
+  - `indeterminated`
+- **Two states:** `default` and `disabled`.
+- **Title and description:** both are optional text.
+- **Custom icons:** optionally replace the default check or minus icon.
+- **Active and inactive styling:** set how the checkbox looks in each case.
+- **Configurable borders and padding:** adjust them to fit your layout.
+- **Tap handling:** respond to taps through `onTapCheckbox`.
 
 ---
 

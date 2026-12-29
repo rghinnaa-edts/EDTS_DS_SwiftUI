@@ -1,6 +1,21 @@
 # EDTSSignifier
 
-`EDTSSignifier` is a single SwiftUI `View` that renders three mutually exclusive visual modes — a text **badge**, a small dot **indicator**, or a **skeleton** placeholder — selected by the `isSkeleton` / `isIndicator` flags. It's theme-aware (`klikIDM` vs `poinku`), supports either a plain string or `AttributedString` label, a solid background, capsule or rounded-rect shape, border, and drop shadow. A companion `edtsSignifier(_:)` view modifier is used to overlay a signifier on top of another view, positioned via `offsetX`/`offsetY`.
+`EDTSSignifier` is a SwiftUI view that displays a text badge, a dot indicator, or a skeleton placeholder, with theme-aware styling.
+
+## Features
+
+- **Three visual modes:**
+  - `badge` with a text label
+  - `indicator` as a small dot
+  - `skeleton` as a loading placeholder
+- **Simple mode selection:** switch modes with the `isSkeleton` and `isIndicator` flags.
+- **Flexible labels:** use a plain `String` or an `AttributedString`.
+- **Backgrounds:** supports both gradient and solid fills.
+- **Shape and styling:** capsule or rounded-rectangle shape, with optional border and drop shadow.
+- **Theme-aware defaults:** styles adapt to `klikIDM` and `poinku`.
+- **Overlay support:** use the `edtsSignifier(_:)` modifier to place a signifier on another view, positioned with `offsetX` and `offsetY`.
+
+---
 
 ## Preview
 
@@ -9,6 +24,8 @@
 | **Signifier — Label (Default)** | ![Default](https://res.cloudinary.com/dacnnk5j4/image/upload/w_100,c_scale,q_auto,f_auto/v1779764955/badge_wdszhr.png) |
 | **Signifier — Indicator** | ![Indicator](https://res.cloudinary.com/dacnnk5j4/image/upload/w_100,c_scale,q_auto,f_auto/v1779764955/indicator_zfa8qv.png) |
 | **Signifier — Skeleton** | ![Skeleton](https://res.cloudinary.com/dacnnk5j4/image/upload/w_100,c_scale,q_auto,f_auto/v1779764956/skeleton_vzc0hd.gif) |
+
+---
 
 ## Installation
 

@@ -1,6 +1,6 @@
 # EDTSCheckboxGroup
 
-`EDTSCheckboxGroup` is a SwiftUI container that renders a list of [`EDTSCheckbox`](https://github.com/rghinnaa-edts/EDTS_DS/blob/main/EDTS_DS/Documentation/EDTSCheckbox.md) items.
+`EDTSCheckboxGroup` is a SwiftUI container that renders a list of [`EDTSCheckbox`](https://github.com/rghinnaa-edts/EDTS_DS/blob/main/EDTS_DS_SwiftUI/Documentation/EDTSCheckbox.md) items.
 
 ## Features
 
@@ -39,7 +39,7 @@ Then import it wherever you use the component:
 import EDTS_DS_SwiftUI
 ```
 
-This relies on the design token types already available in the pod (`EDTSColor`, `EDTSFont`) and on [`EDTSCheckbox`](https://github.com/rghinnaa-edts/EDTS_DS/blob/main/EDTS_DS/Documentation/EDTSCheckbox.md), which is instantiated internally for every item.
+This relies on the design token types already available in the pod (`EDTSColor`, `EDTSFont`) and on [`EDTSCheckbox`](https://github.com/rghinnaa-edts/EDTS_DS/blob/main/EDTS_DS_SwiftUI/Documentation/EDTSCheckbox.md), which is instantiated internally for every item.
 
 ---
 
@@ -211,7 +211,7 @@ Each item is created as an `EDTSCheckbox` with the following base configuration 
 | `isActive` | `selectedIndices.contains(index)` — always overwritten after the configurator |
 | `onTapCheckbox` | Toggles the index in `selectedIndices` — always overwritten after the configurator |
 
-All other `EDTSCheckbox` properties keep their own defaults (see [`EDTSCheckbox`](https://github.com/rghinnaa-edts/EDTS_DS/blob/main/EDTS_DS/Documentation/EDTSCheckbox.md)). If `configureCheckbox(_:)` sets `checkboxState = .disabled`, the tap gesture is blocked by the checkbox itself, so the selection will not change for those items.
+All other `EDTSCheckbox` properties keep their own defaults (see [`EDTSCheckbox`](https://github.com/rghinnaa-edts/EDTS_DS/blob/main/EDTS_DS_SwiftUI/Documentation/EDTSCheckbox.md)). If `configureCheckbox(_:)` sets `checkboxState = .disabled`, the tap gesture is blocked by the checkbox itself, so the selection will not change for those items.
 
 ---
 
