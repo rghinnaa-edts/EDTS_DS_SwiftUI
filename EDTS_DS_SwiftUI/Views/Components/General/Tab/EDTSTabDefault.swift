@@ -368,36 +368,3 @@ private extension EnvironmentValues {
         set { self[EDTSTabNamespaceKey.self] = newValue }
     }
 }
-
-// MARK: - Preview
-
-#if DEBUG
-private struct EDTSTabPreviewItem: EDTSTabDefaultModelProtocol {
-    let id: String
-    let title: String
-}
-
-private struct EDTSTabDefaultPreviewHost: View {
-    @State private var selectedId: String? = nil
-    private let items: [EDTSTabPreviewItem] = [
-        EDTSTabPreviewItem(id: "1", title: "Hadiah Produk"),
-        EDTSTabPreviewItem(id: "2", title: "Promo"),
-        EDTSTabPreviewItem(id: "3", title: "Voucher"),
-        EDTSTabPreviewItem(id: "4", title: "Riwayat Transaksi"),
-        EDTSTabPreviewItem(id: "5", title: "Lainnya")
-    ]
-
-    var body: some View {
-        EDTSTabDefaultView(
-            data: items,
-            selectedId: $selectedId,
-            sizing: EDTSTabDefaultSizing(useDynamicWidth: true, minWidth: 60, maxWidth: 200),
-            onSelect: { index, id in print("Selected", index, id) }
-        )
-    }
-}
-
-#Preview {
-    EDTSTabDefaultPreviewHost()
-}
-#endif

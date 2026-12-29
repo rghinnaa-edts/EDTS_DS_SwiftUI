@@ -440,8 +440,3 @@ private struct EDTSSearchFieldPreviewHost: View {
         .padding()
     }
 }
-
-#Preview {
-    EDTSSearchFieldPreviewHost()
-}
-#endif
