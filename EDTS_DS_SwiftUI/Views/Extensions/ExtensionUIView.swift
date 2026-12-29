@@ -64,18 +64,6 @@ extension View {
         modifier(CircularRippleButtonModifier(size: size, color: color, centerX: centerX, isEnabled: isEnabled, onTap: onTap))
     }
     
-    // MARK: - On Change Extension for lower iOS version
-    
-    @ViewBuilder
-    public func edtsOnChange<V: Equatable>(of value: V, perform action: @escaping (V) -> Void) -> some View {
-        if #available(iOS 17.0, *) {
-            self.onChange(of: value, initial: true) { _, newValue in action(newValue) }
-        } else {
-            self.onChange(of: value) { action($0) }
-                .onAppear { action(value) }
-        }
-    }
-    
     // MARK: - Coupon Shape Background
     
     public func couponBackground(
@@ -114,6 +102,18 @@ extension View {
             self.highPriorityGesture(DragGesture())
         } else {
             self
+        }
+    }
+    
+    // MARK: - On Change Extension for lower iOS version
+    
+    @ViewBuilder
+    public func edtsOnChange<V: Equatable>(of value: V, perform action: @escaping (V) -> Void) -> some View {
+        if #available(iOS 17.0, *) {
+            self.onChange(of: value, initial: true) { _, newValue in action(newValue) }
+        } else {
+            self.onChange(of: value) { action($0) }
+                .onAppear { action(value) }
         }
     }
 }
