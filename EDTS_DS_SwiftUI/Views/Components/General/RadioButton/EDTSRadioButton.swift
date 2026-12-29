@@ -7,13 +7,6 @@
 
 import SwiftUI
 
-// MARK: - Enums
-
-public enum EDTSSelectionState: String {
-    case `default` = "default"
-    case disabled = "disabled"
-}
-
 public struct EDTSRadioButton: View {
     // MARK: - Properties
     
