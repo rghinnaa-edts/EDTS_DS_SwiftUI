@@ -301,32 +301,3 @@ public struct EDTSCardSelectionListView: View {
         }
     }
 }
-
-// MARK: - Preview
-
-#if DEBUG
-private struct EDTSCardSelectionListView_PreviewWrapper: View {
-    @State private var selectedIndex: Int? = nil
-
-    private let items: [EDTSCardSelectionModel] = [
-        EDTSCardSelectionModel(title: "Debit Card", description: "Instant transfer"),
-        EDTSCardSelectionModel(title: "Credit Card", description: "Pay later"),
-        EDTSCardSelectionModel(title: "E-Wallet", description: "Top up balance"),
-        EDTSCardSelectionModel(title: "Bank Transfer", description: "Not available", isEnabled: false)
-    ]
-
-    var body: some View {
-        EDTSCardSelectionListView(data: items, selectedIndex: $selectedIndex, style: EDTSCardSelectionConfig(bgColorStart: EDTSColor.white, bgColorEnd: EDTSColor.grey20)) { index in
-            print("Selected index: \(index)")
-        }
-        .padding(.vertical, 16)
-    }
-}
-
-struct EDTSCardSelectionListView_Previews: PreviewProvider {
-    static var previews: some View {
-        EDTSCardSelectionListView_PreviewWrapper()
-            .previewLayout(.sizeThatFits)
-    }
-}
-#endif

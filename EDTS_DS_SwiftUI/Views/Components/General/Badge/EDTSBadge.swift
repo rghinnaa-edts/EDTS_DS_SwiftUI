@@ -224,12 +224,3 @@ public struct EDTSBadge: View {
         .edtsSkeleton(active: isSkeleton, cornerRadius: cornerRadius, cornerRadiusTopLeft: cornerRadiusTopLeft, cornerRadiusTopRight: cornerRadiusTopRight, cornerRadiusBottomLeft: cornerRadiusBottomLeft, cornerRadiusBottomRight: cornerRadiusBottomRight)
     }
 }
-
-#Preview {
-    VStack(spacing: 12) {
-        EDTSBadge(text: "Label")
-        EDTSBadge(text: "Label", iconLeading: Image(systemName: "tag.fill"))
-        EDTSBadge(text: "Label", iconTrailing: Image(systemName: "tag.fill"))
-    }
-    .padding()
-}

@@ -451,31 +451,3 @@ private struct WidthMetrics {
         return isSelected ? style.selectedWidth : style.unselectedWidth
     }
 }
-
-// MARK: - Preview
-
-#if DEBUG
-private struct EDTSTabQuadRoundPreviewHost: View {
-    let count: Int
-    @State private var selectedId: String? = nil
-
-    private var items: [EDTSTabQuadRoundModel] {
-        let titles = ["Promo", "Voucher", "Hadiah", "Riwayat", "Lainnya", "Info"]
-        return (0..<count).map { i in
-            EDTSTabQuadRoundModel(id: "\(i)", title: titles[i % titles.count], badge: i == 1 ? 3 : 0)
-        }
-    }
-
-    var body: some View {
-        EDTSTabQuadRoundView(
-            data: items,
-            selectedId: $selectedId,
-            onSelect: { index, id in print("Selected", index, id) }
-        )
-    }
-}
-
-#Preview("2 tabs") { EDTSTabQuadRoundPreviewHost(count: 2) }
-#Preview("3 tabs") { EDTSTabQuadRoundPreviewHost(count: 3) }
-#Preview("6 tabs") { EDTSTabQuadRoundPreviewHost(count: 6) }
-#endif

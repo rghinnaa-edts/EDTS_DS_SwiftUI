@@ -517,33 +517,3 @@ public struct EDTSAlertbox: View {
         }
     }
 }
-
-// MARK: - Preview
-
-#Preview("Preview") {
-    struct PreviewWrapper: View {
-        private let lineText = "This is an example of long text, please make sure that it'll be shown in two lines."
-
-        var body: some View {
-            ScrollView {
-                VStack(spacing: 12) {
-                    EDTSAlertbox(text: lineText)
-                    EDTSAlertbox(state: .info, text: lineText)
-                    EDTSAlertbox(state: .success, text: lineText, isBtnHide: true)
-                    EDTSAlertbox(state: .error, text: lineText, buttonText: "Retry")
-                    EDTSAlertbox(state: .warning, text: lineText)
-                    EDTSAlertbox(state: .error, text: "Ribbon style alert", isRibbonStyle: true)
-
-                    // Button at right side
-                    EDTSAlertbox(text: lineText, buttonText: "Detail", isBtnAtRightSide: true)
-                    EDTSAlertbox(state: .info, text: lineText, buttonText: "Detail", isBtnAtRightSide: true)
-                    EDTSAlertbox(state: .success, text: lineText, buttonText: "Lihat", isBtnAtRightSide: true)
-                    EDTSAlertbox(state: .error, text: "Short text", buttonText: "Retry", isBtnAtRightSide: true)
-                    EDTSAlertbox(state: .warning, text: lineText, buttonText: "Detail", isBtnAtRightSide: true)
-                }
-                .padding()
-            }
-        }
-    }
-    return PreviewWrapper()
-}

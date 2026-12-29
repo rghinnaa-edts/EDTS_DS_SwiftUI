@@ -169,31 +169,3 @@ public extension View {
         )
     }
 }
-
-#Preview {
-    VStack(alignment: .leading, spacing: 16) {
-        EDTSSkeleton(cornerRadius: 12)
-            .frame(height: 60)
-        HStack(spacing: 12) {
-            EDTSSkeleton(cornerRadius: 8)
-                .frame(width: 48, height: 48)
-            VStack(alignment: .leading, spacing: 8) {
-                EDTSSkeleton(cornerRadius: 6)
-                    .frame(height: 14)
-                EDTSSkeleton(cornerRadius: 6)
-                    .frame(width: 120, height: 14)
-            }
-        }
-        EDTSSkeleton(
-            cornerRadiusTopLeft: 16,
-            cornerRadiusTopRight: 16,
-            cornerRadiusBottomLeft: 0,
-            cornerRadiusBottomRight: 0
-        )
-        .frame(height: 60)
-        Text("Loaded content")
-            .edtsSkeleton(active: true, cornerRadius: 6)
-            .frame(height: 16)
-    }
-    .padding()
-}
