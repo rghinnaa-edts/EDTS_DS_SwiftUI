@@ -207,7 +207,7 @@ public struct EDTSButtonIcon: View {
                     .resizable()
                     .scaledToFit()
             } else {
-                Image("ic_placeholder")
+                Image("ic_placeholder", bundle: .edtsDS)
                     .renderingMode(.template)
                     .resizable()
                     .scaledToFit()

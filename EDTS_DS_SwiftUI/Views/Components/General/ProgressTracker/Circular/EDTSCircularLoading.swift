@@ -7,23 +7,6 @@
 
 import SwiftUI
 
-// MARK: - Enum
-
-public enum EDTSRingFill {
-    case solid(Color)
-    case gradient(start: Color, end: Color, orientation: EDTSGradientOrientation = .horizontal)
-    
-    var shapeStyle: AnyShapeStyle {
-        switch self {
-        case .solid(let color):
-            return AnyShapeStyle(color)
-        case .gradient(let start, let end, let orientation):
-            let p = orientation.unitPoints
-            return AnyShapeStyle(LinearGradient(colors: [start, end], startPoint: p.start, endPoint: p.end))
-        }
-    }
-}
-
 public struct EDTSCircularLoading: View {
     // MARK: Properties
 

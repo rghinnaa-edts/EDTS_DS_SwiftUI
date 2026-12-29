@@ -93,8 +93,7 @@ extension View {
         }
     }
     
-    // MARK: - Disable Sroll
-    
+    //MARK: Scroll Disabled
     @ViewBuilder
     func edtsScrollDisabled(_ disabled: Bool) -> some View {
         if #available(iOS 16.0, *) {
@@ -167,10 +166,54 @@ public enum EDTSGradientOrientation {
     }
 }
 
+public enum EDTSSelectionState: String {
+    case `default` = "default"
+    case disabled = "disabled"
+}
+
 public enum EDTSSelectionDisplayMode: Equatable {
     case vertical
     case horizontal
-    case spanGrid(Int)
+    case spanGrid(Int? = nil)
+}
+
+public enum EDTSRingFill {
+    case solid(Color)
+    case gradient(start: Color, end: Color, orientation: EDTSGradientOrientation = .horizontal)
+    
+    var shapeStyle: AnyShapeStyle {
+        switch self {
+        case .solid(let color):
+            return AnyShapeStyle(color)
+        case .gradient(let start, let end, let orientation):
+            let p = orientation.unitPoints
+            return AnyShapeStyle(LinearGradient(colors: [start, end], startPoint: p.start, endPoint: p.end))
+        }
+    }
+}
+
+public enum BtnState: String {
+    case `default` = "default"
+    case danger = "danger"
+    case disabled = "disabled"
+}
+
+public enum BtnType: String {
+    case primary = "primary"
+    case secondary = "secondary"
+    case tertiary = "tertiary"
+}
+
+public enum BtnSize: String {
+    case small = "small"
+    case medium = "medium"
+    case large = "large"
+}
+
+public enum BtnIconAlignment: String {
+    case centered = "centered"
+    case horizontal = "horizontal"
+    case vertical = "vertical"
 }
 
 public nonisolated enum EDTSFieldState: String, Equatable, Sendable {

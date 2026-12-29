@@ -208,7 +208,7 @@ public struct EDTSCheckboxGroup: View {
             ScrollView(.vertical, showsIndicators: false) {
                 // Padding is applied outside gridView so the measured
                 // containerWidth (and cellWidth) excludes the padding.
-                gridView(columns: columns)
+                gridView(columns: columns ?? 1)
                     .padding(contentInsets)
             }
         }

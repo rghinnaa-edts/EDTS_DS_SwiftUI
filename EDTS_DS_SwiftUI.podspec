@@ -121,7 +121,6 @@ Pod::Spec.new do |spec|
     ss.dependency 'EDTS_DS_SwiftUI/Font'
     ss.dependency 'EDTS_DS_SwiftUI/Assets'
     ss.dependency 'EDTS_DS_SwiftUI/Extensions'
-    ss.dependency 'EDTS_DS_SwiftUI/Signifier'
   end
 
   # Button Icon
@@ -132,7 +131,6 @@ Pod::Spec.new do |spec|
     ss.dependency 'EDTS_DS_SwiftUI/Font'
     ss.dependency 'EDTS_DS_SwiftUI/Assets'
     ss.dependency 'EDTS_DS_SwiftUI/Extensions'
-    ss.dependency 'EDTS_DS_SwiftUI/Button'
     ss.dependency 'EDTS_DS_SwiftUI/Signifier'
   end
 
@@ -200,7 +198,6 @@ Pod::Spec.new do |spec|
     ss.dependency 'EDTS_DS_SwiftUI/Assets'
     ss.dependency 'EDTS_DS_SwiftUI/Extensions'
     ss.dependency 'EDTS_DS_SwiftUI/View'
-    ss.dependency 'EDTS_DS_SwiftUI/CircularLoading'
     ss.dependency 'EDTS_DS_SwiftUI/Animations'
   end
 
